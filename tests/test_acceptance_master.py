@@ -259,6 +259,7 @@ def test_static_ui_has_no_external_urls():
         assert urls == [], (p.name, urls)
 
 
+@pytest.mark.skipif(__import__("sys").platform != "darwin", reason="Seatbelt profiles are macOS-only")
 def test_research_sandbox_profile_denies_private_dirs():
     from aic import paths
     from aic.security import sandbox
