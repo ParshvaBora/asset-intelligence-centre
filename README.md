@@ -5,18 +5,35 @@ It ingests the PO, DO and asset master Excel files **locally**, reconciles them,
 operational Asset Management screen (add assets, procurement → logistics → status → site workflow)
 plus analytics. Company data never leaves the computer.
 
-## Quick start
+## Download and run (no installation)
+
+**[⬇ Download the latest version](../../releases/latest)**
+
+| | Windows | Mac (Apple silicon) |
+|---|---|---|
+| Download | `AssetIntelligence-Windows.exe` | `AssetIntelligence-Mac.zip` |
+| First time | Double-click the file. If a blue *Windows protected your PC* box appears, click **More info → Run anyway** (shown once, because the app is not code-signed). | Open the zip, drag **Asset Intelligence** to *Applications*, open it. If macOS blocks it, open *System Settings → Privacy & Security* and click **Open Anyway** (once, because the app is not code-signed). |
+| After that | Double-click it. | Open it from Applications or Launchpad. |
+
+The dashboard opens in your normal browser at `http://127.0.0.1:…` (this computer only). Opening the app again while it runs just re-opens the dashboard. **Shut down** (top right) stops it.
+
+**Where your data is kept** (only on this computer, never in the app file):
+* Windows: `%LOCALAPPDATA%\AssetIntelligence` — not synced to OneDrive
+* Mac: `~/Library/Application Support/AssetIntelligence`
+
+Back up that folder to keep a copy of the database and uploaded files; put it back on a new computer to move everything.
+
+## Running from source (developers)
 
 | | macOS | Windows |
 |---|---|---|
-| One-time setup | double-click `setup_mac.command` | double-click `setup_windows.bat`, then run `windows_firewall_block.ps1` once as administrator |
+| One-time setup | `setup_mac.command` | `setup_windows.bat`, then `windows_firewall_block.ps1` once as administrator |
 | Start (company data) | `start_mac.command` | `start_windows.bat` |
 | Try with synthetic data | `start_demo_mac.command` | `start_demo_windows.bat` |
-| Update public equipment knowledge | `update_public_knowledge_mac.command` | `update_public_knowledge_windows.bat` |
 | Check privacy enforcement | `verify_privacy_mac.command` | `python launch\verify_privacy.py` |
 
-The browser opens `http://127.0.0.1:8501/`. Use **Shut down** (top right) to stop.
-Requirements: Python 3.10+ (3.12 tested) and `openpyxl` (pinned in `requirements.txt`). No other packages, no internet access at runtime.
+Requirements: Python 3.10+ (3.12 tested) and `openpyxl` (pinned in `requirements.txt`). Data then lives in `private_db/` and `private_data/` inside the project folder.
+Build the desktop apps yourself with `pyinstaller packaging/AssetIntelligence.spec`; pushing a `v*` tag builds, tests and publishes both on GitHub (`.github/workflows/build-apps.yml`).
 
 ## First import of your files
 

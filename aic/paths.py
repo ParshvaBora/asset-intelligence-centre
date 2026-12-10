@@ -8,11 +8,28 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PRIVATE_DATA = Path(os.environ.get("AIC_PRIVATE_DATA", ROOT / "private_data")).resolve()
-PRIVATE_DB_DIR = Path(os.environ.get("AIC_PRIVATE_DB", ROOT / "private_db")).resolve()
+FROZEN = bool(getattr(sys, "frozen", False))   # running as the packaged Windows/Mac app
+
+
+def _user_dir() -> Path:
+    """Writable per-user folder for the packaged app (never inside the read-only bundle).
+    Windows: %LOCALAPPDATA% is machine-local (not roamed, not OneDrive-synced)."""
+    if os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return base / "AssetIntelligence"
+
+
+ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent.parent   # program files (read-only when packaged)
+DATA_HOME = Path(os.environ["AIC_DATA_HOME"]) if os.environ.get("AIC_DATA_HOME") else (_user_dir() if FROZEN else ROOT)  # where private data lives
+PRIVATE_DATA = Path(os.environ.get("AIC_PRIVATE_DATA", DATA_HOME / "private_data")).resolve()
+PRIVATE_DB_DIR = Path(os.environ.get("AIC_PRIVATE_DB", DATA_HOME / "private_db")).resolve()
 REFERENCE_DIR = ROOT / "reference"
 CONFIG_DIR = ROOT / "config"
 STATIC_DIR = ROOT / "aic" / "server" / "static"
@@ -23,8 +40,8 @@ EXPORT_DIR = PRIVATE_DB_DIR / "exports"
 BACKUP_DIR = PRIVATE_DB_DIR / "backups"
 LOG_DIR = PRIVATE_DB_DIR / "logs"
 PRIVATE_DB = PRIVATE_DB_DIR / "asset_intel.sqlite"
-REFERENCE_DB = REFERENCE_DIR / "public_reference.sqlite"
-QUARANTINE_DIR = REFERENCE_DIR / "quarantine"
+REFERENCE_DB = (DATA_HOME / "reference" if FROZEN else REFERENCE_DIR) / "public_reference.sqlite"
+QUARANTINE_DIR = (DATA_HOME / "reference" if FROZEN else REFERENCE_DIR) / "quarantine"
 
 PARSER_VERSION = "1.0.0"
 RULESET_VERSION = "1.0.0"
@@ -51,9 +68,9 @@ def ensure_private_dirs() -> None:
 
 def settings() -> dict:
     s = dict(DEFAULT_SETTINGS)
-    f = CONFIG_DIR / "settings.json"
-    if f.exists():
-        s.update(json.loads(f.read_text(encoding="utf-8")))
+    for f in (CONFIG_DIR / "settings.json", DATA_HOME / "settings.json"):
+        if f.exists():
+            s.update(json.loads(f.read_text(encoding="utf-8")))
     return s
 
 

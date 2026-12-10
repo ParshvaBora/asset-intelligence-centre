@@ -1,0 +1,70 @@
+# Builds the double-click desktop apps (Windows .exe, macOS .app) from the code only.
+# No company data is involved: the smoke test uses the SYNTHETIC sample files.
+# Push a tag such as v1.0.1 to publish both apps on the Releases page.
+name: Build desktop apps
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            exe: dist/AssetIntelligence.exe
+          - os: macos-14
+            exe: "dist/Asset Intelligence.app/Contents/MacOS/AssetIntelligence"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install --disable-pip-version-check pyinstaller==6.16.0 pillow openpyxl==3.1.5 pytest
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider tests
+      - name: Build app
+        run: pyinstaller --noconfirm --log-level WARN packaging/AssetIntelligence.spec
+      - name: Smoke test the built app (synthetic data)
+        run: python packaging/smoke_test.py "${{ matrix.exe }}"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Copy-Item dist/AssetIntelligence.exe AssetIntelligence-Windows.exe
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent "dist/Asset Intelligence.app" AssetIntelligence-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ runner.os }}
+          path: |
+            AssetIntelligence-Windows.exe
+            AssetIntelligence-Mac.zip
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            AssetIntelligence-Windows.exe
+            AssetIntelligence-Mac.zip
+          body: |
+            **Windows:** download `AssetIntelligence-Windows.exe` and double-click it.
+            **Mac (Apple silicon):** download `AssetIntelligence-Mac.zip`, open it, drag *Asset Intelligence* to Applications and open it.
+
+            The dashboard opens in your browser. All data stays on your computer.

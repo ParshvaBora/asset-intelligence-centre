@@ -20,8 +20,10 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+FROZEN = bool(getattr(sys, "frozen", False))   # packaged Windows/Mac app (PyInstaller)
+ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent.parent
+if not FROZEN:
+    sys.path.insert(0, str(ROOT))
 
 
 def port_free(port: int) -> bool:
@@ -50,14 +52,14 @@ def windows_rule_present(py: str) -> bool:
         return False
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--master")
     ap.add_argument("--port", type=int)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--no-sandbox", action="store_true", help="debug only: skip OS-level isolation (UI will say so)")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     if sys.version_info < (3, 10):
         sys.exit("Python 3.10+ is required.")
@@ -68,14 +70,16 @@ def main():
 
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    from aic import paths
     if a.demo:
         env["AIC_MODE"] = "demo"
-        env["AIC_PRIVATE_DB"] = str(ROOT / "private_db" / "demo")
-        env["AIC_PRIVATE_DATA"] = str(ROOT / "private_data" / "demo")
+        env["AIC_PRIVATE_DB"] = str(paths.DATA_HOME / "private_db" / "demo")
+        env["AIC_PRIVATE_DATA"] = str(paths.DATA_HOME / "private_data" / "demo")
     for k in ("AIC_PRIVATE_DB", "AIC_PRIVATE_DATA"):
         if k in env:
             os.environ[k] = env[k]
-    from aic import paths  # after env is set
+    import importlib
+    paths = importlib.reload(paths)  # pick up the private locations set above
     paths.ensure_private_dirs()
     warn = paths.synced_folder_warning(paths.PRIVATE_DB_DIR) or paths.synced_folder_warning(paths.PRIVATE_DATA)
     if warn:
@@ -111,7 +115,8 @@ def main():
         port += 1
 
     from aic.security import sandbox
-    cmd = [sys.executable, "-B", "-m", "aic.server.app", "--port", str(port)]
+    # packaged app: the same executable re-launched in server mode (see launch/app_main.py)
+    cmd = [sys.executable, "--serve", "--port", str(port)] if FROZEN else [sys.executable, "-B", "-m", "aic.server.app", "--port", str(port)]
     label = "none"
     if not a.no_sandbox:
         cmd, label = sandbox.wrap_command(cmd, sandbox.private_profile())
@@ -119,7 +124,10 @@ def main():
             label = "windows-firewall-rule"
     env["AIC_OS_ISOLATION"] = label
     print(f"OS-level isolation: {label}" + ("" if label != "none" else "  (NOT verified — in-process guard only; see docs/SECURITY.md)"))
-    proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env)
+    kw = {}
+    if FROZEN:  # packaged app: the server outlives the launcher, so opening the app again just re-opens the browser
+        kw = {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+    proc = subprocess.Popen(cmd, cwd=str(paths.DATA_HOME if FROZEN else ROOT), env=env, **kw)
     lock.write_text(json.dumps({"pid": proc.pid, "port": port, "started": time.time()}))
     url = f"http://127.0.0.1:{port}/"
     for _ in range(100):
@@ -130,9 +138,12 @@ def main():
         time.sleep(0.15)
     if proc.poll() is not None:
         lock.unlink(missing_ok=True)
-        sys.exit("Server failed to start; see messages above.")
+        raise SystemExit("Server failed to start; see messages above.")
     if not a.no_browser:
         webbrowser.open(url)
+    if FROZEN:
+        print(f"Running at {url} - use 'Shut down' in the app to stop.")
+        return
     print(f"Open {url} — press Ctrl+C here (or 'Shut down' in the app) to stop.")
     try:
         proc.wait()
