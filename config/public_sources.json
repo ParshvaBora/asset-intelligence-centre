@@ -1,0 +1,335 @@
+{
+ "_comment": "Approved PUBLIC sources only. Add entries manually after review; never add URLs built from company data.",
+ "allowed_hosts": [
+  "ace-cranes.com",
+  "ajax-engg.com",
+  "ammann.com",
+  "casece.com",
+  "catmachine.co.in",
+  "dynapac.com",
+  "globalrentalalliance.org",
+  "i-cema.in",
+  "jcb.com",
+  "mcacdm.nic.in",
+  "mea.liugong.com",
+  "metso.com",
+  "propelind.com",
+  "puzzolana.com",
+  "tatahitachi.co.in",
+  "terex.com",
+  "tutorial.gst.gov.in",
+  "visioninfraindia.com",
+  "wirtgen-group.com"
+ ],
+ "sources": [
+  {
+   "name": "ICEMA",
+   "url": "https://www.i-cema.in/",
+   "note": "OEM, component and industry member discovery"
+  },
+  {
+   "name": "ICEMA catalogue",
+   "url": "https://www.i-cema.in/ce-industry-catalogue/",
+   "note": "OEM products; catalogue access may be restricted"
+  },
+  {
+   "name": "CERA",
+   "url": "https://globalrentalalliance.org/cera-construction-equipment-rental-association/",
+   "note": "Rental member discovery; seek member directory"
+  },
+  {
+   "name": "MCA",
+   "url": "https://www.mcacdm.nic.in/company-master-details.php",
+   "note": "Legal corporate identity"
+  },
+  {
+   "name": "GST taxpayer search",
+   "url": "https://tutorial.gst.gov.in/userguide/taxpayersdashboard/Search_Taxpayer_manual.htm",
+   "note": "GSTIN legal/trade name validation"
+  },
+  {
+   "name": "Vision Infra rental catalogue",
+   "url": "https://www.visioninfraindia.com/rental-equipment/",
+   "note": "Fleet vocabulary; grouped entries need individual validation"
+  },
+  {
+   "name": "Wirtgen India",
+   "url": "https://www.wirtgen-group.com/en-in/",
+   "note": "Brand/product/legacy catalogue"
+  },
+  {
+   "name": "Terex India",
+   "url": "https://www.terex.com/en-in/products-solutions/equipment",
+   "note": "Material processing brands"
+  },
+  {
+   "name": "Puzzolana",
+   "url": "https://puzzolana.com/products/",
+   "note": "Crushing and screening product taxonomy"
+  },
+  {
+   "name": "Wirtgen catalogue: /rental-equipments/milling-machine/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/milling-machine/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Wirtgen catalogue: /ocs/en-in/wirtgen/cold-milling-machines-61-c/",
+   "url": "https://www.wirtgen-group.com/ocs/en-in/wirtgen/cold-milling-machines-61-c/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Wirtgen catalogue: /rental-equipments/soil-stabilizer/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/soil-stabilizer/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Wirtgen catalogue: /rental-equipments/concrete-pavertcm-offest/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/concrete-pavertcm-offest/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Wirtgen catalogue: /ocs/en-gb/wirtgen/slipform-pavers-73-c/",
+   "url": "https://www.wirtgen-group.com/ocs/en-gb/wirtgen/slipform-pavers-73-c/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Wirtgen catalogue: /ocs/en-ro/wirtgen/slipform-pavers-73-c/",
+   "url": "https://www.wirtgen-group.com/ocs/en-ro/wirtgen/slipform-pavers-73-c/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Streumaster catalogue: /en-us/news-and-media/wirtgen-group/wr240-india/",
+   "url": "https://www.wirtgen-group.com/en-us/news-and-media/wirtgen-group/wr240-india/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Streumaster catalogue: /en-ma/news-and-media/wirtgen-group/buga-2019-heilbronn/",
+   "url": "https://www.wirtgen-group.com/en-ma/news-and-media/wirtgen-group/buga-2019-heilbronn/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Vögele catalogue: /rental-equipments/sensor-paver-2/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/sensor-paver-2/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Vögele catalogue: /en-us/company/voegele/history/since-2010/",
+   "url": "https://www.wirtgen-group.com/en-us/company/voegele/history/since-2010/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Vögele catalogue: /en-in/company/wirtgen-india/",
+   "url": "https://www.wirtgen-group.com/en-in/company/wirtgen-india/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Kleemann catalogue: /en-us/company/kleemann/specials/renaming-product-portfolio/",
+   "url": "https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Ammann Apollo catalogue: /en-IN/machines/asphalt-pavers/asphalt-pavers/ap-550/",
+   "url": "https://www.ammann.com/en-IN/machines/asphalt-pavers/asphalt-pavers/ap-550/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Ammann catalogue: /en-IN/news/the-most-trusted-road-construction-equipment-man",
+   "url": "https://www.ammann.com/en-IN/news/the-most-trusted-road-construction-equipment-manufacturer/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Dynapac catalogue: /in-en/products/compaction/dynapac-cc2200",
+   "url": "https://dynapac.com/in-en/products/compaction/dynapac-cc2200",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Dynapac catalogue: /in-en/products/service/more/kitselector",
+   "url": "https://dynapac.com/in-en/products/service/more/kitselector",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "JCB catalogue: /en-IN/products/machines/backhoe-loaders/",
+   "url": "https://www.jcb.com/en-IN/products/machines/backhoe-loaders/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "JCB catalogue: /en-IN/products/machines/excavators/",
+   "url": "https://www.jcb.com/en-IN/products/machines/excavators/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "CASE catalogue: /en/india/",
+   "url": "https://www.casece.com/en/india/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "CASE catalogue: /rental-equipments/tandem-roller/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/tandem-roller/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Tata Hitachi catalogue: /faqs/what-are-different-models-under-min-excavator-7t-10t-2",
+   "url": "https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Tata Hitachi catalogue: /rental-equipments/excavator/",
+   "url": "https://www.visioninfraindia.com/rental-equipments/excavator/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Tata Hitachi catalogue: /",
+   "url": "https://www.tatahitachi.co.in/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "LiuGong catalogue: /productdetail/",
+   "url": "https://mea.liugong.com/productdetail/?categoryId=19",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Caterpillar catalogue: /products.html",
+   "url": "https://catmachine.co.in/products.html",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Metso catalogue: /portfolio/nw-rapid-portable-crushers/nw106-portable-jaw-cru",
+   "url": "https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw106-portable-jaw-crusher/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Metso catalogue: /portfolio/nw-rapid-portable-crushers/nw120-portable-jaw-cru",
+   "url": "https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw120-portable-jaw-crusher/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Metso catalogue: /portfolio/nw-rapid-portable-crushers/nw7150s-portable-impac",
+   "url": "https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw7150s-portable-impact-crusher-screener/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Terex MPS catalogue: /mps/en-in/product/wheeled-vsi-crusher/wv2000ls",
+   "url": "https://www.terex.com/mps/en-in/product/wheeled-vsi-crusher/wv2000ls",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Terex MPS catalogue: /mps/en-in/product/wheeled-cone-crusher/wc1300",
+   "url": "https://www.terex.com/mps/en-in/product/wheeled-cone-crusher/wc1300",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Propel catalogue: /th/blog-list/from-500-to-8000-tons-per-day-how-dharti-quarr",
+   "url": "https://www.propelind.com/th/blog-list/from-500-to-8000-tons-per-day-how-dharti-quarry-works-scaled-production-with-propel/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "Propel catalogue: /how-propel-industries-is-building-beyond-the-home-market/",
+   "url": "https://www.propelind.com/how-propel-industries-is-building-beyond-the-home-market/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "AJAX catalogue: /products-and-solutions/self-loading-concrete-mixers/ajax-ar",
+   "url": "https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-3000-slcm",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "AJAX catalogue: /",
+   "url": "https://www.ajax-engg.com/",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "AJAX catalogue: /products-and-solutions/self-loading-concrete-mixers/ajax-ar",
+   "url": "https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-4500-slcm",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "AJAX catalogue: /products-and-solutions/self-loading-concrete-mixers/ajax-ar",
+   "url": "https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-4800-slcm",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  },
+  {
+   "name": "ACE catalogue: /equipment/mobile-cranes/pick-and-carry-cranes",
+   "url": "https://www.ace-cranes.com/equipment/mobile-cranes/pick-and-carry-cranes",
+   "note": "OEM/rental catalogue page from Appendix B seed"
+  }
+ ],
+ "brands_for_extraction": [
+  "ACE",
+  "AJAX",
+  "Ador",
+  "Alltech",
+  "Ammann",
+  "Apollo",
+  "Ashok Leyland",
+  "Astec",
+  "Atlas Copco",
+  "BOMAG",
+  "Bajaj",
+  "Bemco",
+  "Benninghoven",
+  "BharatBenz",
+  "Case",
+  "Caterpillar",
+  "Ciber",
+  "Crompton",
+  "Cummins",
+  "Develon",
+  "Doosan",
+  "Dynapac",
+  "Eicher",
+  "Escorts",
+  "Everdigm",
+  "Ferrocare",
+  "Finlay",
+  "Furukawa",
+  "GOMACO",
+  "Greaves",
+  "Hamm",
+  "Hero",
+  "Hero Honda",
+  "Hindustan",
+  "Honda",
+  "Hyundai",
+  "Indus",
+  "Ingersoll Rand",
+  "Isuzu",
+  "JCB",
+  "Johnston",
+  "KOEL",
+  "Kirloskar",
+  "Kleemann",
+  "Kobelco",
+  "Komaki",
+  "Komatsu",
+  "L&T",
+  "Liebherr",
+  "LiuGong",
+  "Luminous",
+  "MAN",
+  "MOBA",
+  "Mahindra",
+  "McCloskey",
+  "Metso",
+  "New Holland",
+  "Piaggio",
+  "Powerscreen",
+  "Propel",
+  "Putzmeister",
+  "Puzzolana",
+  "SANY",
+  "SDLG",
+  "Sandvik",
+  "Schwing Stetter",
+  "Skoda",
+  "Streumaster",
+  "TVS",
+  "Tata Hitachi",
+  "Tata Motors",
+  "Terex",
+  "Terex MPS",
+  "Venus",
+  "Volvo CE",
+  "Vögele",
+  "Wirtgen"
+ ]
+}

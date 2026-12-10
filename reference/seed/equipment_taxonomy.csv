@@ -1,0 +1,148 @@
+term,canonical_type,family,entity_role,deployable,comparison_features
+COLD MILLING MACHINE,Milling machine,Milling and recycling,equipment,yes,milling width; depth; drum; engine power
+MILLING MACHINE,Milling machine,Milling and recycling,equipment,yes,milling width; depth; drum; engine power
+COLD PLANER,Milling machine,Milling and recycling,equipment,yes,milling width; depth
+PLANER,Milling machine,Milling and recycling,equipment,context,milling width
+MILLING DRUM,Milling drum,Milling and recycling,component,no,drum width; cutter spacing
+SOIL STABILIZER,Soil stabiliser / recycler,Milling and recycling,equipment,yes,working width; depth
+SOIL STABILISER,Soil stabiliser / recycler,Milling and recycling,equipment,yes,working width; depth
+RECYCLER,Soil stabiliser / recycler,Milling and recycling,equipment,yes,working width; depth
+CEMENT SPREADER,Binder spreader,Milling and recycling,equipment,yes,hopper; application rate
+BINDER SPREADER,Binder spreader,Milling and recycling,equipment,yes,hopper; application rate
+RAP SCREENING UNIT,RAP screening unit,Milling and recycling,equipment,yes,throughput; decks
+SENSOR PAVER,Asphalt paver,Asphalt paving,equipment,yes,paving width; screed; hopper
+ASPHALT PAVER,Asphalt paver,Asphalt paving,equipment,yes,paving width; screed; hopper
+ASPHALT FINISHER,Asphalt paver,Asphalt paving,equipment,yes,paving width; screed
+PAVER FINISHER,Asphalt paver,Asphalt paving,equipment,yes,paving width; screed
+PAVER,Paver (unspecified),Paving,equipment,yes,paving width; asphalt vs concrete
+SCREED,Screed,Asphalt paving,component,no,width; extendable
+MULTIPLEX SENSOR,Grade/slope sensor,Asphalt paving,component,no,parent paver; system
+BITUMEN SPRAYER,Bitumen distributor,Asphalt paving,equipment,yes,tank litres; spray width
+BITUMEN DISTRIBUTOR,Bitumen distributor,Asphalt paving,equipment,yes,tank litres; spray width
+BROOMER,Road broom / sweeper,Asphalt paving,equipment,yes,sweep width
+SWEEPER,Road broom / sweeper,Asphalt paving,equipment,yes,sweep width
+SWEEPER MACHINE,Road broom / sweeper,Asphalt paving,equipment,yes,sweep width
+CONCRETE PAVER,Concrete paver,Concrete paving,equipment,yes,paving width; thickness
+SLIP FORM PAVER,Slipform paver,Concrete paving,equipment,yes,paving width; inset/offset
+SLIPFORM PAVER,Slipform paver,Concrete paving,equipment,yes,paving width; inset/offset
+TCM,Texture curing machine,Concrete paving,equipment,yes,width
+TEXTURE CURING MACHINE,Texture curing machine,Concrete paving,equipment,yes,width
+DBI,Dowel bar inserter,Concrete paving,component,context,parent paver
+DOWEL BAR INSERTER,Dowel bar inserter,Concrete paving,component,context,parent paver
+SOIL COMPACTOR,Soil compactor,Compaction,equipment,yes,operating mass; drum width
+VIBRATORY ROLLER,Soil compactor,Compaction,equipment,yes,operating mass; drum width
+SINGLE DRUM ROLLER,Soil compactor,Compaction,equipment,yes,operating mass; drum width
+PADFOOT ROLLER,Soil compactor,Compaction,equipment,yes,operating mass; drum type
+TANDEM ROLLER,Tandem roller,Compaction,equipment,yes,operating mass; drum width
+PTR,Pneumatic tyre roller,Compaction,equipment,yes,operating mass; tyres; ballast
+PNEUMATIC TYRE ROLLER,Pneumatic tyre roller,Compaction,equipment,yes,operating mass; tyres
+PNEUMATIC TIRE ROLLER,Pneumatic tyre roller,Compaction,equipment,yes,operating mass; tyres
+BABY ROLLER,Small roller,Compaction,equipment,yes,weight; drum type
+ROLLER,Roller (unspecified),Compaction,equipment,yes,operating mass
+JAW CRUSHER,Jaw crusher,Crushing,equipment,yes,feed opening; CSS; tph
+CRUSHER JAW,Jaw crusher,Crushing,equipment_or_component,context,feed opening; CSS
+JAW,Jaw crusher,Crushing,equipment_or_component,context,feed opening; CSS
+CONE CRUSHER,Cone crusher,Crushing,equipment,yes,CSS; tph
+CRUSHER CONE,Cone crusher,Crushing,equipment_or_component,context,CSS; tph
+CONE,Cone crusher,Crushing,equipment_or_component,context,CSS; tph
+VSI,Vertical shaft impactor,Crushing,equipment,yes,rotor; tph
+VERTICAL SHAFT IMPACTOR,Vertical shaft impactor,Crushing,equipment,yes,rotor; tph
+IMPACT CRUSHER,Impact crusher,Crushing,equipment,yes,feed opening; tph
+CRUSHER PLANT,Crushing plant,Crushing,equipment,yes,tph; stages
+CRUSHER,Crusher (unspecified),Crushing,equipment,context,mechanism; tph
+FEEDER,Feeder,Crushing,component,context,width; tph
+CRUSHER SCREEN,Screen,Screening and washing,equipment_or_component,context,decks; screen area
+SCREEN,Screen,Screening and washing,equipment_or_component,context,decks; screen area
+SCREEN SET,Screen set,Screening and washing,component,no,decks; aperture
+SCREEN SCALPER,Scalper,Screening and washing,equipment,yes,decks
+SCALPER,Scalper,Screening and washing,equipment,yes,decks
+HIGH FREQUENCY SCREEN,High frequency screen,Screening and washing,equipment,yes,decks; aperture
+CLASSIFIER,Aggregate classifier,Screening and washing,equipment,yes,cut size
+SAND WASHING PLANT,Sand washing plant,Screening and washing,equipment,yes,tph; wet process
+CONVEYOR,Conveyor,Screening and washing,component,context,belt width; length
+MOBILE BELT CONVEYOR,Conveyor,Screening and washing,equipment,yes,belt width; length
+STACKER,Stacker,Screening and washing,equipment,yes,length
+SUSPENDED MAGNET,Suspended magnet,Screening and washing,component,no,belt width
+BELT WEIGH SYS,Belt weighing system,Screening and washing,component,no,belt speed; capacity
+BELT WEIGH SYSTEM,Belt weighing system,Screening and washing,component,no,belt speed; capacity
+EXCAVATOR,Excavator,Excavation and loading,equipment,yes,operating weight; bucket m3
+HYDRAULIC EXCAVATOR,Excavator,Excavation and loading,equipment,yes,operating weight; bucket m3
+WHEEL LOADER,Wheel loader,Excavation and loading,equipment,yes,bucket m3; payload
+BACKHOE LOADER,Backhoe loader,Excavation and loading,equipment,yes,bucket; dig depth
+BACKHOE,Backhoe loader,Excavation and loading,equipment,yes,bucket; dig depth
+MOTOR GRADER,Motor grader,Excavation and loading,equipment,yes,blade width; power
+GRADER,Motor grader,Excavation and loading,equipment,yes,blade width; power
+TELEHANDLER,Telehandler,Excavation and loading,equipment,yes,lift height; capacity
+LOADALL,Telehandler,Excavation and loading,equipment,yes,lift height; capacity
+BREAKER,Hydraulic breaker,Excavation and loading,attachment,context,carrier class
+HYDRAULIC BREAKER,Hydraulic breaker,Excavation and loading,attachment,context,carrier class
+ROCK BREAKER,Hydraulic breaker,Excavation and loading,attachment,context,carrier class
+BORING MACHINE,Boring machine,Lifting and foundation,equipment,yes,diameter; depth
+TRANSIT MIXER,Transit mixer,Concrete and road plant,vehicle,yes,drum m3; chassis
+SELF LOADING CONCRETE MIXER,Self-loading concrete mixer,Concrete and road plant,equipment,yes,drum m3
+SLCM,Self-loading concrete mixer,Concrete and road plant,equipment,yes,drum m3
+BATCHING PLANT,Batching plant,Concrete and road plant,equipment,yes,m3/h
+BATCH MIX PLANT,Batch mix plant,Concrete and road plant,equipment,yes,throughput
+READY MIX PLANT,Ready mix plant,Concrete and road plant,equipment,yes,m3/h
+RMC PLANT,Ready mix plant,Concrete and road plant,equipment,yes,m3/h
+WET MIX PLANT,Wet mix macadam plant,Concrete and road plant,equipment,yes,tph
+WMM PLANT,Wet mix macadam plant,Concrete and road plant,equipment,yes,tph
+HOT MIX PLANT,Hot mix asphalt plant,Concrete and road plant,equipment,yes,tph
+ASPHALT PLANT,Hot mix asphalt plant,Concrete and road plant,equipment,yes,tph
+BOOM PLACER,Concrete placing boom,Concrete and road plant,equipment,yes,reach
+CONCRETE PUMP,Concrete pump,Concrete and road plant,equipment,yes,output; pressure
+CHILLING PLANT,Chilling plant,Concrete and road plant,equipment,yes,capacity
+PICK AND CARRY CRANE,Pick and carry crane,Lifting and foundation,equipment,yes,rated lift; boom
+HYDRAULIC TELESCOPIC CRANE,Telescopic crane,Lifting and foundation,equipment,yes,rated lift; boom
+GANTRY CRANE,Gantry crane,Lifting and foundation,equipment,yes,rated lift; span
+CRANE,Crane (unspecified),Lifting and foundation,equipment,yes,rated lift
+PILING RIG,Piling rig,Lifting and foundation,equipment,yes,diameter; depth
+PILLING RIG,Piling rig,Lifting and foundation,equipment,yes,diameter; depth
+BORING RIG,Piling rig,Lifting and foundation,equipment,yes,diameter; depth
+DG SET,DG set,Electrical and power,equipment,yes,kVA; engine; alternator
+DIESEL GENERATOR,DG set,Electrical and power,equipment,yes,kVA
+GENSET,DG set,Electrical and power,equipment,yes,kVA
+DIESEL TANK,Diesel tank,Electrical and power,equipment_or_component,context,litres
+DIESEL TANK FOR DG,Diesel tank,Electrical and power,component,no,litres; parent DG
+APFC PANEL,APFC panel,Electrical and power,component,no,kVAr
+ABC PANEL,ABC panel (unresolved),Electrical and power,component,no,
+INVERTER,Inverter,Electrical and power,equipment,context,kVA
+INVERTOR,Inverter,Electrical and power,equipment,context,kVA
+TOWER LIGHT,Tower light,Electrical and power,equipment,yes,lamp; mast height
+TRANSFORMER,Transformer,Electrical and power,equipment,context,kVA
+CAMPER,Camper / pick-up,Vehicles and conversions,vehicle,yes,registration; chassis
+PICK-UP,Camper / pick-up,Vehicles and conversions,vehicle,yes,registration; payload
+PICK UP,Camper / pick-up,Vehicles and conversions,vehicle,yes,registration; payload
+DIESEL TANKER,Diesel tanker,Vehicles and conversions,vehicle,yes,litres; chassis
+WATER TANKER,Water tanker,Vehicles and conversions,vehicle,yes,litres; chassis
+TANKER,Tanker (unspecified),Vehicles and conversions,vehicle,yes,litres
+WATER TANK,Water tank,Site workshop and support,equipment_or_component,context,litres
+TIPPER,Tipper,Vehicles and conversions,vehicle,yes,GVW; body m3
+DUMPER,Tipper,Vehicles and conversions,vehicle,yes,GVW; body m3
+TRUCK,Truck,Vehicles and conversions,vehicle,yes,GVW
+TRAILER,Trailer,Vehicles and conversions,vehicle,yes,axles; payload
+TRAILER TROLLY,Trailer trolley,Vehicles and conversions,vehicle,yes,payload
+TRAILER TROLLEY,Trailer trolley,Vehicles and conversions,vehicle,yes,payload
+BUS,Bus,Vehicles and conversions,vehicle,yes,seats
+CAR,Car,Vehicles and conversions,vehicle,yes,registration
+MOTOR CYCLE,Motorcycle,Vehicles and conversions,vehicle,yes,registration
+MOTORCYCLE,Motorcycle,Vehicles and conversions,vehicle,yes,registration
+TRACTOR,Tractor,Vehicles and conversions,vehicle,yes,hp
+APE,Three-wheeler,Vehicles and conversions,vehicle,yes,registration
+PORTA CABIN,Porta cabin,Site workshop and support,equipment,yes,size
+PORTACABIN,Porta cabin,Site workshop and support,equipment,yes,size
+COMPRESSOR,Compressor,Site workshop and support,equipment,yes,cfm; pressure
+AIR COMPRESSOR,Compressor,Site workshop and support,equipment,yes,cfm; pressure
+WELDING MACHINE,Welding machine,Site workshop and support,equipment,yes,current; process
+LATHE MACHINE,Lathe,Site workshop and support,equipment,yes,swing; bed length
+LATE MACHINE,Lathe,Site workshop and support,equipment,yes,swing; bed length
+PRESS MACHINE,Press,Site workshop and support,equipment,yes,tonnage
+PROFILE CUTTING MC,Profile cutting machine,Site workshop and support,equipment,yes,bed size
+PROFILE CUTTING MACHINE,Profile cutting machine,Site workshop and support,equipment,yes,bed size
+ELECTRIC OIL CLEAN MC,Oil cleaning machine,Site workshop and support,equipment,yes,flow
+WEIGHBRIDGE,Weighbridge,Site workshop and support,equipment,yes,capacity
+WEIGH BRIDGE,Weighbridge,Site workshop and support,equipment,yes,capacity
+WEIGHT MACHINE,Weighing machine,Site workshop and support,equipment,yes,range
+GREASE PUMP,Grease pump,Site workshop and support,component,context,parent machine
+STEEL BRIDGE,Steel bridge,Site workshop and support,component,context,span
+UPPER FRAME,Upper frame,Site workshop and support,component,no,parent machine

@@ -1,0 +1,91 @@
+brand,model,equipment_type,evidence_status,note,source_url
+Wirtgen,W 100 H,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 100 HR,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 130 CF,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 155 CF,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 195,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 200 XP,Cold milling machine,rental_catalogue,Listed fleet models; spacing normalised,https://www.visioninfraindia.com/rental-equipments/milling-machine/
+Wirtgen,W 100 R,Cold milling machine,source_supported,,https://www.wirtgen-group.com/ocs/en-in/wirtgen/cold-milling-machines-61-c/
+Wirtgen,W 120 R,Cold milling machine,source_supported,,https://www.wirtgen-group.com/ocs/en-in/wirtgen/cold-milling-machines-61-c/
+Wirtgen,W 210 XF,Cold milling machine,source_supported,,https://www.wirtgen-group.com/ocs/en-in/wirtgen/cold-milling-machines-61-c/
+Wirtgen,WR 200,Soil stabiliser / recycler,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/soil-stabilizer/
+Wirtgen,WR 2000,Soil stabiliser / recycler,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/soil-stabilizer/
+Wirtgen,WR 240,Soil stabiliser / recycler,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/soil-stabilizer/
+Wirtgen,SP 15,Slipform paver,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/concrete-pavertcm-offest/
+Wirtgen,SP 25,Slipform paver,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/concrete-pavertcm-offest/
+Wirtgen,SP 94i,Slipform paver,source_supported,,https://www.wirtgen-group.com/ocs/en-gb/wirtgen/slipform-pavers-73-c/
+Wirtgen,TCM 180,Texture curing machine,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/concrete-pavertcm-offest/
+Wirtgen,TCM 180i,Texture curing machine,source_supported,,https://www.wirtgen-group.com/ocs/en-ro/wirtgen/slipform-pavers-73-c/
+Wirtgen,TCM 95i,Texture curing machine,source_supported,,https://www.wirtgen-group.com/ocs/en-ro/wirtgen/slipform-pavers-73-c/
+Streumaster,SW 16 MC,Binding agent spreader,source_supported,,https://www.wirtgen-group.com/en-us/news-and-media/wirtgen-group/wr240-india/
+Streumaster,SW 16 TC,Binding agent spreader,source_supported,,https://www.wirtgen-group.com/en-ma/news-and-media/wirtgen-group/buga-2019-heilbronn/
+Vögele,SUPER 1800-3i,Asphalt paver,rental_catalogue,Source uses 1800-3i; retain suffix,https://www.visioninfraindia.com/rental-equipments/sensor-paver-2/
+Vögele,SUPER 1800-5 X,Asphalt paver,source_supported,,https://www.wirtgen-group.com/en-us/company/voegele/history/since-2010/
+Vögele,SUPER 1900-5 X,Asphalt paver,source_supported,,https://www.wirtgen-group.com/en-us/company/voegele/history/since-2010/
+Vögele,SUPER 2100-5 X,Asphalt paver,source_supported,,https://www.wirtgen-group.com/en-us/company/voegele/history/since-2010/
+Vögele,SUPER 1400i,Asphalt paver,source_supported,,https://www.wirtgen-group.com/en-in/company/wirtgen-india/
+Hamm,311,Soil compactor,source_supported,,https://www.wirtgen-group.com/en-in/company/wirtgen-india/
+Hamm,HC119i,Soil compactor,source_supported,,https://www.wirtgen-group.com/en-in/company/wirtgen-india/
+Hamm,HD 99,Tandem roller,source_supported,,https://www.wirtgen-group.com/en-in/company/wirtgen-india/
+Hamm,HD 99i,Tandem roller,source_supported,,https://www.wirtgen-group.com/en-in/company/wirtgen-india/
+Kleemann,MCO 90(i) EVO2,Cone crusher,source_supported,Parentheses i denote source family notation; resolve exact variant from nameplate; generations not aliases,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Kleemann,MCO 110(i) PRO,Cone crusher,source_supported,Parentheses i denote source family notation; resolve exact variant from nameplate; generations not aliases,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Kleemann,MCO 9(i) EVO,Cone crusher,source_supported,Parentheses i denote source family notation; resolve exact variant from nameplate; generations not aliases,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Kleemann,MCO 11(i) PRO,Cone crusher,source_supported,Parentheses i denote source family notation; resolve exact variant from nameplate; generations not aliases,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Kleemann,MS 953(i) EVO,Screening plant,source_supported,Family notation; historical rename requires effective date,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Kleemann,MSC 953(i) EVO,Screening plant,source_supported,Family notation; historical rename requires effective date,https://www.wirtgen-group.com/en-us/company/kleemann/specials/renaming-product-portfolio/
+Ammann Apollo,AP 550,Sensor paver,source_supported,,https://www.ammann.com/en-IN/machines/asphalt-pavers/asphalt-pavers/ap-550/
+Ammann,AP 240,Pneumatic tyre roller,source_supported,,https://www.ammann.com/en-IN/news/the-most-trusted-road-construction-equipment-manufacturer/
+Ammann,ARX 91,Tandem roller,source_supported,,https://www.ammann.com/en-IN/news/the-most-trusted-road-construction-equipment-manufacturer/
+Ammann,AFT 600-3,Tracked paver,source_supported,,https://www.ammann.com/en-IN/news/the-most-trusted-road-construction-equipment-manufacturer/
+Dynapac,CC2200,Tandem roller,source_supported,,https://dynapac.com/in-en/products/compaction/dynapac-cc2200
+Dynapac,F181C,Tracked paver,source_supported,,https://dynapac.com/in-en/products/service/more/kitselector
+Dynapac,SD2530CS,Tracked paver,source_supported,,https://dynapac.com/in-en/products/service/more/kitselector
+Dynapac,CP275,Pneumatic tyre roller,source_supported,,https://dynapac.com/in-en/products/service/more/kitselector
+Dynapac,CA250PD,Single drum roller,source_supported,,https://dynapac.com/in-en/products/service/more/kitselector
+JCB,3DX,Backhoe loader,source_supported,,https://www.jcb.com/en-IN/products/machines/backhoe-loaders/
+JCB,3DX Xtra,Backhoe loader,source_supported,,https://www.jcb.com/en-IN/products/machines/backhoe-loaders/
+JCB,4DX,Backhoe loader,source_supported,,https://www.jcb.com/en-IN/products/machines/backhoe-loaders/
+JCB,520X,Excavator,source_supported,,https://www.jcb.com/en-IN/products/machines/excavators/
+CASE,770 NX,Backhoe loader,source_supported,,https://www.casece.com/en/india/
+CASE,952 NX,Vibratory compactor,source_supported,,https://www.casece.com/en/india/
+CASE,450 NX,Vibratory compactor,source_supported,,https://www.casece.com/en/india/
+CASE,450 DX,Small roller,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/tandem-roller/
+Tata Hitachi,EX 70,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 80,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 130,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 140H,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 200LC,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 210LC,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 215LCQ,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 215LC SLR,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 220LC,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 220LC-M,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 370LCH,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,ZAXIS 400MTH,Excavator,source_supported,,https://www.tatahitachi.co.in/faqs/what-are-different-models-under-min-excavator-7t-10t-20t-bhl-category/
+Tata Hitachi,EX 130 PRIME,Excavator,rental_catalogue,,https://www.visioninfraindia.com/rental-equipments/excavator/
+Tata Hitachi,EX 210 INFRA Super+,Excavator,source_supported,,https://www.tatahitachi.co.in/
+Tata Hitachi,EX 200LC Tunnel,Excavator,source_supported,,https://www.tatahitachi.co.in/
+Tata Hitachi,ZAXIS 220LC Ultra,Excavator,source_supported,,https://www.tatahitachi.co.in/
+LiuGong,835H,Wheel loader,source_supported,,https://mea.liugong.com/productdetail/?categoryId=19
+LiuGong,856H,Wheel loader,source_supported,,https://mea.liugong.com/productdetail/?categoryId=19
+Caterpillar,950GC,Wheel loader,source_supported,,https://catmachine.co.in/products.html
+Metso,NW106,Portable jaw crusher,source_supported,,https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw106-portable-jaw-crusher/
+Metso,NW120,Portable jaw crusher,source_supported,,https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw120-portable-jaw-crusher/
+Metso,NW7150S,Portable VSI crusher,source_supported,,https://www.metso.com/portfolio/nw-rapid-portable-crushers/nw7150s-portable-impact-crusher-screener/
+Terex MPS,WV2000LS,Wheeled VSI crusher,source_supported,,https://www.terex.com/mps/en-in/product/wheeled-vsi-crusher/wv2000ls
+Terex MPS,WC1300,Wheeled cone crusher,source_supported,,https://www.terex.com/mps/en-in/product/wheeled-cone-crusher/wc1300
+Propel,AVJ 811 V2,Jaw crusher,source_supported,,https://www.propelind.com/th/blog-list/from-500-to-8000-tons-per-day-how-dharti-quarry-works-scaled-production-with-propel/
+Propel,AVC 250,Cone crusher,source_supported,,https://www.propelind.com/th/blog-list/from-500-to-8000-tons-per-day-how-dharti-quarry-works-scaled-production-with-propel/
+Propel,AVVI 200,VSI crusher,source_supported,,https://www.propelind.com/th/blog-list/from-500-to-8000-tons-per-day-how-dharti-quarry-works-scaled-production-with-propel/
+Propel,TMJ 811,Tracked jaw crusher,source_supported,,https://www.propelind.com/how-propel-industries-is-building-beyond-the-home-market/
+Propel,TMC Q250,Tracked cone crusher,source_supported,,https://www.propelind.com/how-propel-industries-is-building-beyond-the-home-market/
+Propel,TMV 220,Tracked VSI crusher,source_supported,,https://www.propelind.com/how-propel-industries-is-building-beyond-the-home-market/
+AJAX,ARGO 2000,Self-loading concrete mixer,source_supported,,https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-3000-slcm
+AJAX,ARGO 3000,Self-loading concrete mixer,source_supported,,https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-3000-slcm
+AJAX,ARGO 4000,Self-loading concrete mixer,source_supported,,https://www.ajax-engg.com/
+AJAX,ARGO 4500,Self-loading concrete mixer,source_supported,,https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-4500-slcm
+AJAX,ARGO 4800,Self-loading concrete mixer,source_supported,,https://www.ajax-engg.com/products-and-solutions/self-loading-concrete-mixers/ajax-argo-4800-slcm
+ACE,12XW,Pick and carry crane,source_supported,,https://www.ace-cranes.com/equipment/mobile-cranes/pick-and-carry-cranes
+ACE,14XW,Pick and carry crane,source_supported,,https://www.ace-cranes.com/equipment/mobile-cranes/pick-and-carry-cranes
+ACE,15XW,Pick and carry crane,source_supported,,https://www.ace-cranes.com/equipment/mobile-cranes/pick-and-carry-cranes

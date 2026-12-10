@@ -1,0 +1,22 @@
+# ---- PRIVATE: never commit company data ----
+private_data/
+private_db/
+reference/quarantine/
+reference/public_reference.sqlite
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+config/settings.json
+# real workbooks must never be added to the repository
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+!reference/seed/*.csv
+!sample_data/SYNTHETIC_*.xlsx
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store

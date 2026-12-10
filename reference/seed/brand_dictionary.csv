@@ -1,0 +1,98 @@
+canonical_brand,alias,alias_status,group_or_parent,notes
+Wirtgen,WIRTGEN,exact,Wirtgen Group,Brand of Wirtgen Group (John Deere); brand ≠ group legal entity
+Vögele,VÖGELE,exact,Wirtgen Group,
+Vögele,VOGELE,verified_alias,Wirtgen Group,Orthographic alias (B3)
+Vögele,VOEGELE,verified_alias,Wirtgen Group,Orthographic alias
+Hamm,HAMM,exact,Wirtgen Group,
+Kleemann,KLEEMANN,exact,Wirtgen Group,
+Benninghoven,BENNINGHOVEN,exact,Wirtgen Group,
+Ciber,CIBER,exact,Wirtgen Group,
+Streumaster,STREUMASTER,exact,,Binder spreader brand; never a universal equipment type
+BOMAG,BOMAG,exact,Fayat Group,
+Dynapac,DYNAPAC,exact,,Ownership changed over time; verify by date
+Ammann,AMMANN,exact,Ammann Group,
+Apollo,APOLLO,review_alias,,Ambiguous: Ammann Apollo vs other Apollo companies; context required
+Case,CASE,exact,CNH Industrial,
+New Holland,NEW HOLLAND,exact,CNH Industrial,
+JCB,JCB,exact,,
+ACE,ACE,verified_alias,Action Construction Equipment Limited,Contextual abbreviation only; not a unique legal identifier
+ACE,ACTION CONSTRUCTION EQUIPMENT,verified_alias,Action Construction Equipment Limited,
+Caterpillar,CATERPILLAR,exact,,
+Caterpillar,CAT,verified_alias,,Contextual; GMMCO is a dealer/rental provider not the OEM
+Tata Hitachi,TATA HITACHI,exact,,Distinct from Tata Motors
+Tata Hitachi,TATA HITACHI HINDUSTAN,review_alias,,Grouped listing in rental catalogue; verify
+Komatsu,KOMATSU,exact,,
+Volvo CE,VOLVO,review_alias,,VOLVO may be Volvo CE or Volvo trucks/buses — context required
+Volvo CE,VOLVO CE,exact,,
+Hyundai,HYUNDAI,exact,,Construction equipment vs automotive — context required
+SANY,SANY,exact,,
+LiuGong,LIUGONG,exact,,
+LiuGong,LIU GONG,verified_alias,,Spacing variant
+LiuGong,LIUGOUNG,review_alias,,Probable misspelling; preserve raw
+SDLG,SDLG,exact,Volvo Group,
+Liebherr,LIEBHERR,exact,,
+Kobelco,KOBELCO,exact,,
+Develon,DEVELON,exact,HD Hyundai,Formerly Doosan construction equipment branding; verify by date
+Doosan,DOOSAN,exact,,Historical branding; do not merge with Develon without date evidence
+Metso,METSO,exact,,
+Terex,TEREX,exact,Terex,
+Terex MPS,TEREX MPS,exact,Terex,
+Finlay,FINLAY,exact,Terex,
+Finlay,TEREX FINLAY,verified_alias,Terex,Brand of Terex
+Powerscreen,POWERSCREEN,exact,Terex,
+Powerscreen,TEREX POWERSCREEN,verified_alias,Terex,Brand of Terex
+Propel,PROPEL,exact,,
+Puzzolana,PUZZOLANA,exact,,
+Sandvik,SANDVIK,exact,,
+Astec,ASTEC,exact,,
+GOMACO,GOMACO,exact,,
+AJAX,AJAX,exact,,AJAX Engineering
+AJAX,AJAX FIORI,review_alias,,Historical AJAX Fiori branding; verify
+Schwing Stetter,SCHWING STETTER,exact,,
+Putzmeister,PUTZMEISTER,exact,,
+Furukawa,FURUKAWA,exact,,
+Everdigm,EVERDIGM,exact,,
+Cummins,CUMMINS,exact,,
+Kirloskar,KIRLOSKAR,exact,,Kirloskar group has several legal entities (KOEL etc.)
+KOEL,KOEL,exact,Kirloskar,Kirloskar Oil Engines Ltd brand; not same_as Kirloskar
+Greaves,GREAVES,exact,,
+Tata Motors,TATA,review_alias,,Bare TATA may mean Tata Motors (vehicles) — context required
+Tata Motors,TATA MOTORS,exact,,
+Ashok Leyland,ASHOK LEYLAND,exact,,
+BharatBenz,BHARATBENZ,exact,Daimler India Commercial Vehicles,
+BharatBenz,BHARAT BENZ,verified_alias,,Spacing variant
+Mahindra,MAHINDRA,exact,,
+Eicher,EICHER,exact,,
+Piaggio,PIAGGIO,exact,,
+Piaggio,PIAGGIO APE,review_alias,,Brand + product family; keep 'Ape' as product family
+Isuzu,ISUZU,exact,,
+MOBA,MOBA,exact,,
+MAN,MAN,exact,,
+L&T,L&T,exact,Larsen & Toubro,Group; specific L&T entity requires context
+L&T,LNT,review_alias,,
+L&T,L & T,verified_alias,,Spacing variant
+Escorts,ESCORTS,exact,,
+Escorts,ESCORT,review_alias,,
+McCloskey,MCCLOSKEY,exact,,
+Ingersoll Rand,INGERSOLL RAND,exact,,
+Ingersoll Rand,INGERSOLL,review_alias,,
+Hindustan,HINDUSTAN,review_alias,,Ambiguous; historic Hindustan wheel loaders; context required
+Honda,HONDA,exact,,
+Hero,HERO,exact,,
+Hero Honda,HERO HONDA,exact,,Historical JV brand; not same_as Hero or Honda
+Bajaj,BAJAJ,exact,,
+TVS,TVS,exact,,
+TVS,TVS JUPITER,review_alias,,Brand + product
+Skoda,SKODA,exact,,
+Crompton,CROMPTON,exact,,
+Luminous,LUMINOUS,exact,,
+Atlas Copco,ATLAS COPCO,exact,,
+Atlas Copco,ATLAS,review_alias,,Ambiguous token
+Johnston,JOHNSTON,exact,,Sweeper brand candidate
+Komaki,KOMAKI,exact,,
+Venus,VENUS,exact,,
+Alltech,ALLTECH,exact,,
+Ador,ADOR,exact,,Welding equipment brand candidate
+Ferrocare,FERROCARE,exact,,
+Bemco,BEMCO JACK,review_alias,,Brand + product
+Indus,INDUS,review_alias,,Context required

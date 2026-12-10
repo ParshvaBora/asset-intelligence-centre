@@ -1,0 +1,22 @@
+alias_or_entity,target_entity,relationship,status,source_url,note
+ACE,Action Construction Equipment Limited,brand_abbreviation,verified_contextual,https://ace-cranes.com/,Do not treat bare ACE as unique legal identifier
+ACE Limited,Action Construction Equipment Limited,possible_short_name,review,https://ace-cranes.com/,Verify CIN/GSTIN
+VIESL,Vision Infra Equipment Solutions Limited,company_abbreviation,verified_contextual,https://www.visioninfraindia.com/,CIN L77309PN2024PLC227226
+Sunware Vision Infra Equipment Solutions Limited,Vision Infra Equipment Solutions Limited,user_supplied_alias,review,,Verify CIN/GSTIN or internal vendor master; no public confirmation obtained
+VOGELE,Vögele,orthographic_brand_alias,verified_contextual,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not a legal entity merge
+Wirtgen,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Vögele,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Hamm,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Kleemann,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Benninghoven,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Ciber,Wirtgen Group,brand_of_group,verified_relationship,https://www.wirtgen-group.com/en-in/company/wirtgen-group/,Not same_as
+Powerscreen,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+Finlay,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+Terex MPS,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+EvoQuip,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+MDS,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+ProStack,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+Marco,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+Terex Washing Systems,Terex,brand_of_group,verified_relationship,https://www.terex.com/en-in/products-solutions/equipment,Not same_as; effective date may matter
+ABG paver product line,Ammann,acquired_product_line,verified_relationship,https://www.ammann.com/en-IN/machines/asphalt-pavers/asphalt-pavers/,Acquisition effective 2024-06-01; preserve historical manufacturer
+GEAR,Gemini Equipment And Rentals Private Limited,trade_name,verified_contextual,https://gear-india.com/company-profile/,Confirm legal account using vendor master

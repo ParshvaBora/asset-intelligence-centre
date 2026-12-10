@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Asset Intelligence Centre (local)</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="demo" class="demo-banner" hidden>SYNTHETIC DEMO DATA — NOT COMPANY RECORDS</div>
+<header>
+  <h1>Asset Intelligence Centre</h1>
+  <span class="pill" id="offline" title="Private analytics process network status">…</span>
+  <span class="sp"></span>
+  <label class="small">As of <select id="asof"></select></label>
+  <span class="pill" id="fresh"></span>
+  <button class="sec" id="shutdown" title="Stop the local server">Shut down</button>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main>
+    <div id="filterbar" class="filterbar"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="drawer" class="drawer" hidden></div>
+<script src="/app.js"></script>
+<script src="/ops.js"></script>
+</body>
+</html>
