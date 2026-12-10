@@ -244,6 +244,11 @@ class Ops:
             o[k] = [{"value": v, "count": n, "label": self._label(k, v)} for v, n in sorted(c.items(), key=lambda x: (self._order(k, x[0]), x[0]))]
         o["status"] = [{"value": "active", "label": "Active records"}, {"value": "archived", "label": "Archived"}]
         o["dq_counts"] = {k: sum(1 for r in cur if p(r)) for k, p in self.DQ_PRED.items()}
+        # department x working-status counts for the dashboard heat map (top departments by size)
+        depts = [d for d, _ in Counter(str(r["department"]) for r in cur).most_common(6)]
+        sts = ["active", "idle", "maintenance", "inactive", "not_assessed"]
+        cell = Counter((str(r["department"]), r["op_status"]) for r in cur)
+        o["dept_status"] = {"departments": depts, "statuses": sts, "cells": [[cell[(d, s)] for s in sts] for d in depts]}
         o["total_current"] = len(cur)
         return o
 

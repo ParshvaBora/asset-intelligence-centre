@@ -7,16 +7,18 @@
 <meta name="referrer" content="no-referrer">
 <title>Asset Intelligence Centre (local)</title>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/ui.css">
 </head>
 <body>
 <div id="demo" class="demo-banner" hidden>SYNTHETIC DEMO DATA — NOT COMPANY RECORDS</div>
 <header>
-  <h1>Asset Intelligence Centre</h1>
-  <span class="pill" id="offline" title="Private analytics process network status">…</span>
+  <h1><span class="logo" aria-hidden="true"></span>Asset Intelligence</h1>
+  <nav id="topnav" aria-label="Main"></nav>
   <span class="sp"></span>
-  <label class="small">As of <select id="asof"></select></label>
-  <span class="pill" id="fresh"></span>
-  <button class="sec" id="shutdown" title="Stop the local server">Shut down</button>
+  <span class="pill" id="offline" title="Private analytics process network status">…</span>
+  <label class="asof">As of <select id="asof"></select></label>
+  <span class="pill" id="fresh" hidden></span>
+  <button class="sec" id="shutdown" title="Stop the local server" aria-label="Shut down">Shut down</button>
 </header>
 <div class="layout">
   <nav id="nav"></nav>
@@ -29,5 +31,6 @@
 <script src="/app.js"></script>
 <script src="/ops.js"></script>
 <script src="/sources.js"></script>
+<script src="/dash.js"></script>
 </body>
 </html>

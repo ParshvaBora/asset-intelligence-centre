@@ -45,21 +45,27 @@ document.addEventListener('click', () => document.querySelectorAll('.ms-pop').fo
 
 /* ---------------- Asset Management screen ---------------- */
 V.ops = async (el) => {
-  const [opts, data, src] = await Promise.all([api('/api/ops/options'), api('/api/ops/assets', { f: OS.f, sort: OS.sort, page: OS.page, size: OS.size }), api('/api/sources')]);
+  const [opts, data, src, tot] = await Promise.all([api('/api/ops/options'), api('/api/ops/assets', { f: OS.f, sort: OS.sort, page: OS.page, size: OS.size }), api('/api/sources'),
+    api('/api/sources/total').catch(() => null)]);
   OS.opts = opts;
   OS.page = data.page;
-  const search = h('input', { type: 'search', class: 'ops-search', placeholder: 'Search asset ID, PO, GRN, type, make, model, vendor, site, remarks…', value: OS.f.q || '',
+  if (OS.dim == null) OS.dim = localStorage.getItem('aicDim') || 'site';
+  const search = h('input', { type: 'search', class: 'ops-search', placeholder: 'Search asset ID, PO, GRN, model, vendor, site…', value: OS.f.q || '', 'aria-label': 'Search assets',
     onkeydown: e => { if (e.key === 'Enter') { OS.f.q = e.target.value; if (!OS.f.q) delete OS.f.q; OS.page = 1; saveOF(); route(); } } });
-  const top = h('div', { class: 'ops-top' },
-    h('h2', { class: 'pg-t' }, 'Asset Management'),
-    h('button', { class: 'add-btn', onclick: () => addForm() }, '+ Add asset'),
-    search,
-    h('label', { class: 'small' }, 'Sort ', h('select', { onchange: e => { OS.sort = e.target.value; localStorage.setItem('aicOSort', OS.sort); route(); } }, SORTS.map(([v, l]) => h('option', { value: v, selected: v === OS.sort }, l)))),
-    h('label', { class: 'small tgl' }, h('input', { type: 'checkbox', checked: OS.compact, onchange: e => { OS.compact = e.target.checked; localStorage.setItem('aicOCompact', OS.compact ? '1' : '0'); route(); } }), ' Compact'),
+  const loaded = SRC_ORDER.filter(r => src.sources[r].current.length).length;
+  const showPanel = Object.keys(SRC.staged).length || Object.keys(SRC.busy).length || SRC.analysing || loaded < 3 || SRC.collapsed === '0';
+  const openPanel = () => { SRC.collapsed = '0'; localStorage.setItem('aicSrcCollapsed', '0'); route().then(() => document.querySelector('.spanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const asof = document.querySelector('#asof')?.selectedOptions[0]?.textContent || '';
+  const top = h('div', { class: 'pg' },
+    h('div', {}, h('h1', { class: 'pg-h' }, 'Asset Management'),
+      h('div', { class: 'pg-sub' }, `${fmtN(opts.total_current)} assets in the register`, asof ? ` · data ${asof.toLowerCase()}` : '', src.last_analysis ? ` · files analysed ${fmtT(src.last_analysis)}` : '')),
     h('span', { class: 'sp' }),
-    h('button', { class: 'sec', onclick: () => { location.hash = 'total'; } }, 'Total assets'),
-    h('button', { class: 'sec', onclick: () => { location.hash = 'monthwise'; } }, 'Month-wise'),
-    h('button', { class: 'viz-btn primary', onclick: () => { location.hash = 'viz'; } }, 'Visualize'));
+    h('button', { class: 'btn2', onclick: openPanel }, ico('upload', 16), 'Upload files'),
+    h('button', { class: 'btn2 pri', onclick: () => addForm() }, ico('plus', 16), 'Add asset'));
+  const tools = h('div', { class: 'reg-tools' },
+    h('label', { class: 'srch2' }, ico('search', 17), search),
+    h('label', { class: 'sel2' }, 'Sort', h('select', { onchange: e => { OS.sort = e.target.value; localStorage.setItem('aicOSort', OS.sort); route(); } }, SORTS.map(([v, l]) => h('option', { value: v, selected: v === OS.sort }, l)))),
+    h('label', { class: 'tgl2' }, h('input', { type: 'checkbox', checked: OS.compact, onchange: e => { OS.compact = e.target.checked; localStorage.setItem('aicOCompact', OS.compact ? '1' : '0'); route(); } }), 'Compact rows'));
   const fb = h('div', { class: 'filterbar' }, Object.entries(OPF).map(([k, l]) => msel(k, l, opts[k])),
     h('button', { class: 'ms-btn' + (OS.adv ? ' on' : ''), onclick: () => { OS.adv = !OS.adv; route(); } }, 'More filters ' + (OS.adv ? '▴' : '▾')));
   const adv = h('div', { class: 'filterbar adv', hidden: !OS.adv },
@@ -89,7 +95,15 @@ V.ops = async (el) => {
     h('span', {}, `Page ${data.page} / ${data.pages}`),
     h('button', { class: 'sec', disabled: data.page >= data.pages, onclick: () => { OS.page++; route(); } }, 'Next ›'),
     h('select', { onchange: e => { OS.size = +e.target.value; OS.page = 1; localStorage.setItem('aicOSize', OS.size); route(); } }, [10, 25, 50, 100, 200].map(n => h('option', { value: n, selected: n === OS.size }, n + ' / page'))));
-  el.append(top, sourcesPanel(src), quickBar(opts), fb, adv, chips, oldNote, list, pager);
+  const nf = Object.keys(OS.f).filter(k => OS.f[k] && OS.f[k].length !== 0).length;
+  const reg = h('section', { class: 'cd reg' },
+    h('div', { class: 'cd-h' }, h('div', {}, h('div', { class: 'cd-k' }, 'Every asset, one row each'), h('h3', { class: 'cd-t' }, 'Asset register ', h('span', { class: 'cnt2' }, nf ? `${fmtN(data.total)} of ${fmtN(data.all_total)}` : fmtN(data.all_total))))),
+    tools, fb, adv, chips, oldNote, list, pager);
+  el.append(top, showPanel ? sourcesPanel(src) : '',
+    h('div', { class: 'dash' },
+      h('div', { class: 'dash-main' }, kpiRow(opts, tot), h('div', { class: 'row2' }, byCard(opts), gaugeCard(opts)), pipelineCard(opts)),
+      h('div', { class: 'dash-side' }, sourcesCard(src, openPanel), attentionCard(opts))),
+    reg);
 };
 
 const ORIGIN = { manual: 'Manual entry', po: 'PO import', do: 'DO import', register: 'Asset master' };

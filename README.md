@@ -64,3 +64,7 @@ python3 launch/dry_run_import.py --po "<PO file>" --do "<DO file>" --asset "<ass
 ```
 python3 -m pytest -q tests/        # synthetic data only
 ```
+
+## Third-party assets
+
+- Urbanist typeface, © The Urbanist Project Authors, SIL Open Font License 1.1. Bundled in `aic/server/static/fonts/` with its licence, so the app never loads fonts from the internet.

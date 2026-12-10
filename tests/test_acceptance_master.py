@@ -253,7 +253,9 @@ def test_netguard_blocks_outbound_and_dns():
 def test_static_ui_has_no_external_urls():
     import re
     static = ROOT / "aic" / "server" / "static"
-    for p in static.iterdir():
+    files = [p for p in static.rglob("*") if p.suffix in (".html", ".js", ".css")]
+    assert len(files) >= 5
+    for p in files:   # bundled fonts and their licence text are data, never fetched from anywhere
         txt = p.read_text(encoding="utf-8")
         urls = [u for u in re.findall(r"https?://[^\s'\"<>)]+", txt) if "www.w3.org" not in u and "127.0.0.1" not in u]
         assert urls == [], (p.name, urls)

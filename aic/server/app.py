@@ -681,13 +681,17 @@ class Handler(BaseHTTPRequestHandler):
             log("ERROR " + traceback.format_exc().splitlines()[-1])
             return self._json(400, {"error": f"{type(e).__name__}: {e}"})
 
+    STATIC_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".ttf": "font/ttf", ".woff2": "font/woff2",
+                    ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain", ".json": "application/json"}
+
     def _static(self, path):
         if path in ("/", ""):
             path = "/index.html"
         p = (paths.STATIC_DIR / path.lstrip("/")).resolve()
         if paths.STATIC_DIR.resolve() not in p.parents or not p.is_file():
             return self._send(404, b"not found", "text/plain")
-        ctype = mimetypes.guess_type(str(p))[0] or "application/octet-stream"
+        # fixed types: never rely on the OS registry (Windows can map .js to text/plain, which nosniff then blocks)
+        ctype = self.STATIC_TYPES.get(p.suffix.lower()) or mimetypes.guess_type(str(p))[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript",):
             ctype += "; charset=utf-8"
         return self._send(200, p.read_bytes(), ctype)

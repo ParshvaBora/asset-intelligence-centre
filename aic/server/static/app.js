@@ -541,8 +541,9 @@ async function loadStatus() {
   const ok = p.in_process_guard && st.outbound_blocked && st.dns_blocked;
   const pill = $('#offline');
   pill.className = 'pill ' + (ok ? 'ok' : 'bad');
-  pill.textContent = ok ? `Offline-enforced (${p.os_isolation === 'none' ? 'in-process guard; OS layer not verified' : 'OS sandbox + guard'})` : 'Privacy guard NOT verified';
-  pill.title = JSON.stringify(p, null, 1);
+  pill.textContent = ok ? 'Private · offline' : 'Privacy check failed';
+  pill.title = ok ? `Internet access is blocked for this app (${p.os_isolation === 'none' ? 'in-app guard' : 'operating-system sandbox + in-app guard'}). Your data stays on this computer.`
+    : 'The privacy self-test did not pass. Details: ' + JSON.stringify(p);
   const ov = await api('/api/overview', { f: {} }).catch(() => null);
   if (ov) {
     S.status.asof = ov.as_of;
@@ -555,10 +556,14 @@ async function loadStatus() {
 $('#asof').onchange = (e) => { let v = e.target.value; if (v === '_custom') { v = prompt('Reporting date (YYYY-MM-DD)') || ''; } S.asof = v; localStorage.setItem('aicAsOf', v); loadStatus().then(route); };
 $('#shutdown').onclick = async () => { if (confirm('Stop the local Asset Intelligence server?')) { await post('/api/shutdown'); document.body.replaceChildren(h('div', { class: 'empty' }, 'Server stopped. You can close this tab.')); } };
 
+let LAST_VIEW = null;
 async function route() {
   const v = (location.hash || '#ops').slice(1).split('?')[0];
+  if (LAST_VIEW !== null && v !== LAST_VIEW) window.scrollTo(0, 0);   // a different screen starts at the top
+  LAST_VIEW = v;
   document.body.classList.toggle('ops-mode', ['ops', 'total', 'monthwise'].includes(v));
   renderNav(v);
+  if (typeof renderTopNav === 'function') renderTopNav(v);
   const el = $('#view');
   el.classList.add('loading');
   try {
@@ -570,4 +575,5 @@ async function route() {
   el.classList.remove('loading');
 }
 window.addEventListener('hashchange', route);
-loadStatus().then(route).catch(e => $('#view').replaceChildren(h('div', { class: 'errbox' }, 'Cannot reach local server: ' + e.message)));
+// first render only after every script (ops.js, sources.js, dash.js) has loaded
+window.addEventListener('DOMContentLoaded', () => loadStatus().then(route).catch(e => $('#view').replaceChildren(h('div', { class: 'errbox' }, 'Cannot reach local server: ' + e.message))));

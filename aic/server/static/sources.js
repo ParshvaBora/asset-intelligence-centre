@@ -186,10 +186,8 @@ function removeDrawer(role, s) {
 
 /* ---------------- shared page chrome for the secondary screens ---------------- */
 function pageHead(title, sub) {
-  return h('div', { class: 'ops-top' }, h('button', { class: 'ghost', onclick: () => { location.hash = 'ops'; } }, '‹ Asset Management'),
-    h('div', {}, h('h2', { class: 'pg-t' }, title), sub ? h('div', { class: 'pg-s' }, sub) : ''), h('span', { class: 'sp' }),
-    h('button', { class: 'sec', onclick: () => { location.hash = 'total'; } }, 'Total assets'), h('button', { class: 'sec', onclick: () => { location.hash = 'monthwise'; } }, 'Month-wise'),
-    h('button', { class: 'sec', onclick: () => { location.hash = 'viz'; } }, 'Visualize'));
+  return h('div', { class: 'pg' }, h('div', {}, h('h1', { class: 'pg-h' }, title), sub ? h('div', { class: 'pg-sub' }, sub) : ''), h('span', { class: 'sp' }),
+    h('button', { class: 'btn2', onclick: () => { location.hash = 'ops'; } }, 'Back to assets'));
 }
 const ATTR = [{ k: 'id', label: 'Asset ID / serial' }, { k: 'type', label: 'Type' }, { k: 'make', label: 'Make' }, { k: 'model', label: 'Model' }, { k: 'dept', label: 'Department' }, { k: 'site', label: 'Site' }, { k: 'status', label: 'Recorded status' }];
 
@@ -236,20 +234,14 @@ V.monthwise = async (el) => {
   el.append(pageHead('Month-wise assets', 'Each month uses the latest master asset file dated in that month; PO and DO figures use their document dates.'));
   if (!d.months.length) { el.append(h('div', { class: 'card empty' }, 'No dated data yet. Load the three files in Data sources.')); return; }
   const snaps = d.rows.filter(r => r.assets != null);
-  const W = 720, H = 180, max = Math.max(1, ...snaps.map(r => r.assets));
-  const bw = Math.min(46, (W - 40) / Math.max(1, d.rows.length) - 8);
-  const svg = sv('svg', { viewBox: `0 0 ${W} ${H + 28}`, width: W, style: 'max-width:100%;height:auto' });
-  d.rows.forEach((r, i) => {
-    const x = 30 + i * ((W - 40) / d.rows.length);
-    if (r.assets != null) {
-      const bh = (H - 20) * r.assets / max;
-      svg.append(sv('rect', { x, y: H - bh, width: bw, height: bh, fill: '#1f4e79', rx: 2 }), sv('text', { x: x + bw / 2, y: H - bh - 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#374151' }, fmtN(r.assets)));
-    } else svg.append(sv('text', { x: x + bw / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 10, fill: '#9ca3af' }, '—'));
-    svg.append(sv('text', { x: x + bw / 2, y: H + 16, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, r.month));
-  });
-  svg.append(sv('line', { x1: 24, x2: W, y1: H, y2: H, stroke: '#d1d5db' }));
-  el.append(h('div', { class: 'card' }, h('h3', {}, 'Assets in the master file, by month'), svg,
-    h('div', { class: 'small muted' }, `${snaps.length} of ${d.rows.length} months have a master file. Upload each month’s master file (its report date is read from the file name or title, or set it before analysing) to fill the gaps.`)));
+  const max = Math.max(1, ...snaps.map(r => r.assets));
+  const latest = snaps.map(r => r.month).sort().slice(-1)[0];
+  const rowsAsc = d.rows.slice().sort((x, y) => x.month < y.month ? -1 : 1);
+  const svg = h('div', { class: 'pb mw' }, rowsAsc.map(r => h('div', { class: 'pb-c' + (r.month === latest ? ' on' : '') + (r.assets == null ? ' nodata' : ''), title: r.assets == null ? `${r.month}: no master file` : `${r.month}: ${fmtN(r.assets)} assets` },
+    h('div', { class: 'pb-t' }, r.assets != null ? h('div', { class: 'pb-f', style: `height:${Math.max(6, 100 * r.assets / max)}%` }, h('span', { class: 'tip' + (r.month === latest ? '' : ' soft') }, fmtN(r.assets))) : h('span', { class: 'pb-na' }, 'no file')),
+    h('div', { class: 'pb-l' }, r.month))));
+  el.append(h('div', { class: 'card' }, h('div', { class: 'cd-k' }, 'Master asset file, month by month'), h('h3', { class: 'cd-t' }, 'Assets by month'), svg,
+    h('div', { class: 'cd-f' }, `${snaps.length} of ${d.rows.length} months have a master file. Upload each month’s master file (its report date is read from the file name or title, or set it before analysing) to fill the gaps.`)));
   el.append(h('div', { class: 'card' }, h('h3', {}, 'Monthly summary'), table(d.rows, [{ k: 'month', label: 'Month' }, { k: 'master_as_of', label: 'Master file date' }, { k: 'assets', label: 'Assets', n: 1 },
     { k: 'new_vs_prev', label: 'New', n: 1 }, { k: 'gone_vs_prev', label: 'No longer listed', n: 1 }, { k: 'pos', label: 'POs', n: 1 }, { k: 'po_lines', label: 'PO lines', n: 1 }, { k: 'po_qty', label: 'Ordered qty', n: 1 },
     { k: 'do_lines', label: 'DO lines', n: 1 }, { k: 'do_qty', label: 'DO qty', n: 1 }, { k: 'dispatched_qty', label: 'Dispatched', n: 1 }, { k: 'received_qty', label: 'Received', n: 1 },
