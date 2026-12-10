@@ -29,7 +29,7 @@ def _json_default(o):
     return str(o)
 
 
-def profile_file(path: Path, con=None, role_hint: str | None = None) -> dict:
+def profile_file(path: Path, con=None, role_hint: str | None = None, original_name: str | None = None) -> dict:
     """Read + profile a workbook without writing anything. Output stays local (UI only)."""
     path = Path(path)
     syn = mp.all_synonym_tokens()
@@ -82,7 +82,7 @@ def profile_file(path: Path, con=None, role_hint: str | None = None) -> dict:
             "excluded_examples": [{"row": r["row_num"], "kind": r["kind"], "reason": r["reason"]} for r in rows if r["kind"] != "data"][:50],
             "preview": [{"row": r["row_num"], **{k: (str(v) if v is not None else "") for k, v in r["raw"].items()}} for r in data[:15]],
         })
-    as_of = date_from_text(path.stem)
+    as_of = date_from_text(Path(original_name).stem if original_name else path.stem)
     as_of_src = "filename" if as_of else None
     if not as_of:
         for s in sheets:
@@ -108,7 +108,7 @@ def commit_import(con, path: Path, role: str, sheet_names: list[str] | None = No
     if existing:
         return {"status": "duplicate", "batch_id": existing[0],
                 "message": "This exact file is already imported for this role; nothing changed (idempotent)."}
-    prof = profile_file(path, con, role_hint=role)
+    prof = profile_file(path, con, role_hint=role, original_name=original_name)
     usable = [s for s in prof["sheets"] if not s.get("empty") and not s.get("error")]
     if sheet_names:
         usable = [s for s in usable if s["sheet"] in sheet_names]

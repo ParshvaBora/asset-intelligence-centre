@@ -1,5 +1,30 @@
 # User guide
 
+## Data sources (top of the Asset Management screen)
+Three separate upload slots, one per business source. The slot decides what the file is: the application never guesses a file's role.
+
+| Slot | File | Business question |
+|---|---|---|
+| Purchase Order file | your purchase-order workbook | What has been ordered, and what remains outstanding? |
+| Delivery Order file | your delivery-order workbook | What has progressed towards dispatch, delivery and deployment? |
+| Master Asset file | your master asset workbook | What equipment do we have, where is it, what is its status? |
+
+1. Drag a file onto its slot (or click *browse*). It is read on this computer only. The card shows file name, size, worksheets detected/selected, records, reporting date, whether the layout matches the reference template, and validation warnings (for example a master asset file dropped into the PO slot).
+2. *Review mapping* shows every column and the meaning suggested from its title and values; change anything that is wrong. Unmapped columns are kept as extra information.
+3. **Analyse & Reconcile All Files** imports the staged files, reconciles PO ↔ DO ↔ asset register and refreshes the asset register below. Nothing needs to be re-entered with *+ Add asset*.
+4. The panel then shows the separate measures (POs, PO lines, ordered quantity, DOs, DO quantities, register assets, planned records, verified physical assets) and how records were matched: **Verified**, **High confidence**, **Probable**, **Ambiguous**, **Contradictory**, **Unmatched**. Only verified links are applied automatically; probable/high-confidence links appear as *possible link* review items on the affected assets.
+5. *Hide* collapses the panel. Imported data is kept: you do not upload again when you reopen the application.
+
+**Reference templates.** The first accepted file in each slot becomes that source's reference layout. Later files with the same layout are mapped automatically; a different layout is flagged before analysis.
+
+**New uploads and old data.** A new file becomes the current data for its slot. The previous file is kept as an *older version* (Versions → Restore brings it back). For the master asset file, a file with an earlier report date is kept as dated history. Records whose line is no longer in the current file are kept as **Old** records — hidden from the working list (a note above the list shows how many; *Show here* lists them) and visible in *Total assets*. Nothing is deleted.
+
+## Total assets
+Current master file compared with the previous upload: totals, **new since previous**, **no longer listed (old)**, **site changed**, **status changed**, all old records, breakdowns by department / type / site (current, previous, change), master file versions, and PO / DO current vs previous file.
+
+## Month-wise assets
+Each month uses the latest master asset file dated in that month (report date from the file name or title, or set on the card before analysing). Shows assets per month, new and no-longer-listed versus the previous month, POs / PO lines / ordered quantity by PO date, DO lines and quantities by DO date, records added and manual entries, and department and type pivots by month. Months without a master file show “—”: nothing is estimated.
+
 ## Asset Management (default screen)
 Each asset is one row: **information** on the left, then **Procurement**, **Logistics**, **Operational status** and **Site**.
 

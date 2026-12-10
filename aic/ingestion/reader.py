@@ -113,7 +113,28 @@ def _sheet_layout(zf: zipfile.ZipFile, member: str) -> tuple[list, set, set]:
     return merged, hrows, hcols
 
 
+_CACHE: dict = {}  # (path, size, mtime_ns) -> (grids, warnings); local memory only, 2 entries
+
+
 def read_workbook(path: Path) -> tuple[list[SheetGrid], list[str]]:
+    """Cached wrapper: profiling and committing the same upload parse it once."""
+    path = Path(path)
+    try:
+        st = path.stat()
+        key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    except OSError:
+        key = None
+    if key and key in _CACHE:
+        return _CACHE[key]
+    res = _read_workbook(path)
+    if key:
+        while len(_CACHE) >= 2:
+            _CACHE.pop(next(iter(_CACHE)))
+        _CACHE[key] = res
+    return res
+
+
+def _read_workbook(path: Path) -> tuple[list[SheetGrid], list[str]]:
     """Stream every sheet twice in read-only mode (cached values + formulas) and keep only the
     used extent. Formatting that stretches a sheet to 1M rows / 16k columns costs nothing."""
     path = Path(path)
@@ -205,7 +226,7 @@ def _read_csv(path: Path) -> SheetGrid:
         dialect = csv.excel
     rows = [list(r) for r in csv.reader(io.StringIO(text), dialect)]
     w = max((len(r) for r in rows), default=0)
-    g = SheetGrid(name=path.stem, values=[[(c if c != "" else None) for c in r] + [None] * (w - len(r)) for r in rows])
+    g = SheetGrid(name="CSV data" if path.stem.startswith("upload_") else path.stem, values=[[(c if c != "" else None) for c in r] + [None] * (w - len(r)) for r in rows])
     for ri, r in enumerate(g.values):
         for ci, v in enumerate(r):
             if isinstance(v, str) and is_scientific(v):

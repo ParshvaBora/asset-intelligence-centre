@@ -1,6 +1,6 @@
 # Acceptance checklist → automated tests
 
-Run `python3 -m pytest -q tests/` (synthetic data only). Last run: **53 passed**.
+Run `python3 -m pytest -q tests/` (synthetic data only). Last run: **60 passed**.
 
 ## Master specification §14 (`tests/test_acceptance_master.py`)
 | Scenario | Test |
@@ -26,6 +26,17 @@ Run `python3 -m pytest -q tests/` (synthetic data only). Last run: **53 passed**
 
 ## Asset Management addendum §20 (`tests/test_acceptance_ops.py`)
 Add form mandatory fields & placeholders · standardisation keeps original · credit/FOC/multiline remarks · double submit & unique IDs · duplicate warning · similar new-site confirmation · new asset appears first · procurement sequence, history, final state, stale-click protection · correction keeps history · imported state from evidence · idempotent resync · logistics gating, movement cycles, site required · awaiting verification · status independent of site status · site actions & transfer history · import never overwrites manual edit (conflict) · audited edits · archive not delete · PO-number match needs review then merges · make/model alone never links · search/filters/sorts · Visualize KPIs drill to the same records · monthly unavailable before history · no network/AI libraries in ops modules · planning sheets without numbers kept as planned.
+
+## Data sources, reconciliation and versions (`tests/test_sources.py`)
+| Scenario | Test |
+|---|---|
+| Three fixed upload slots; staging summary; separate measures; reference templates | `test_three_slots_stage_and_reconcile` |
+| DO→asset and asset→PO classes (verified / contradictory / unmatched / no reference); make+model alone never links | `test_asset_level_link_classes` |
+| New file becomes current, old version kept; disappeared lines flagged Old (not deleted); restore without duplicates | `test_replace_keeps_old_version_and_flags_old_records` |
+| Total assets (new / no longer listed / site & status changed) and month-wise | `test_total_assets_and_monthwise` |
+| File dropped in the wrong slot is flagged | `test_wrong_file_in_slot_is_flagged` |
+| Remove withdraws data, keeps the file | `test_remove_source_withdraws_data_but_keeps_file` |
+| Per-row date column does not make assets old | `test_row_level_dates_do_not_make_assets_old` |
 
 ## Real files (local, redacted)
 `launch/dry_run_import.py` on the user's own workbooks (run locally; only redacted counts are printed): **PASS** (structure, import, rebuild, sync, Visualize) – see KNOWN_LIMITATIONS for the benchmark.

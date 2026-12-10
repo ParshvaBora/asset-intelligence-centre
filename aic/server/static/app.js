@@ -528,7 +528,7 @@ V.metrics = async (el) => {
 };
 
 /* ---------------- shell ---------------- */
-const NAV = [['Asset management', [['ops', '◂ Asset Management'], ['viz', 'Visualize (operations)']]], ['Management', [['overview', 'Executive overview'], ['sites', 'Sites & departments'], ['trees', 'Hierarchy trees'], ['assets', 'Asset explorer']]],
+const NAV = [['Asset management', [['ops', '‹ Asset Management'], ['viz', 'Visualize (operations)'], ['total', 'Total assets'], ['monthwise', 'Month-wise assets']]], ['Management', [['overview', 'Executive overview'], ['sites', 'Sites & departments'], ['trees', 'Hierarchy trees'], ['assets', 'Asset explorer']]],
   ['Operations', [['procurement', 'Procurement & dispatch'], ['idle', 'Idle & availability'], ['redeploy', 'Redeployment'], ['finance', 'Inventory & finance']]],
   ['Governance', [['actions', 'Action centre'], ['review', 'Review queue'], ['import', 'Import & data quality'], ['knowledge', 'Knowledge centre'], ['metrics', 'Metric dictionary']]]];
 function renderNav(cur) { $('#nav').replaceChildren(...NAV.map(([g, items]) => h('div', {}, h('div', { class: 'grp' }, g), items.map(([k, l]) => h('a', { href: '#' + k, class: k === cur ? 'active' : '' }, l))))); }
@@ -557,7 +557,7 @@ $('#shutdown').onclick = async () => { if (confirm('Stop the local Asset Intelli
 
 async function route() {
   const v = (location.hash || '#ops').slice(1).split('?')[0];
-  document.body.classList.toggle('ops-mode', v === 'ops');
+  document.body.classList.toggle('ops-mode', ['ops', 'total', 'monthwise'].includes(v));
   renderNav(v);
   const el = $('#view');
   el.classList.add('loading');

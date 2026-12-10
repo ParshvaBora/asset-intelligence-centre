@@ -4,7 +4,7 @@
 const OS = { f: JSON.parse(localStorage.getItem('aicOF') || '{}'), sort: localStorage.getItem('aicOSort') || 'recent', page: 1,
   size: +(localStorage.getItem('aicOSize') || 25), compact: localStorage.getItem('aicOCompact') === '1', adv: false, opts: null };
 const OPF = { proc: 'Procurement', log: 'Logistics', op: 'Status', site: 'Site', dept: 'Department', type: 'Type', make: 'Make', vendor: 'Vendor', foc: 'FOC' };
-const OPF_ADV = { model: 'Model', credit: 'Credit period', origin: 'Record origin', site_state: 'Site state', site_status: 'Site status', status: 'Record status' };
+const OPF_ADV = { currency: 'Record currency', po_state: 'PO number', grn_state: 'GRN', model: 'Model', credit: 'Credit period', origin: 'Record origin', site_state: 'Site state', site_status: 'Site status', status: 'Record status' };
 const DQF = { any: 'Any data-quality warning', review: 'Flagged for review', placeholder: 'PO/GRN pending', conflict: 'Import conflict', link: 'Possible link to import',
   no_site: 'No site', awaiting_verification: 'Site awaiting verification', eta_passed: 'ETA passed', not_assessed: 'Status not assessed', physical: 'Verified physical', inactive_site: 'At inactive site' };
 const SORTS = [['recent', 'Recently added'], ['oldest', 'Oldest added'], ['updated', 'Recently updated'], ['proc', 'Procurement stage'], ['site', 'Site'], ['dept', 'Department'],
@@ -45,7 +45,7 @@ document.addEventListener('click', () => document.querySelectorAll('.ms-pop').fo
 
 /* ---------------- Asset Management screen ---------------- */
 V.ops = async (el) => {
-  const [opts, data] = await Promise.all([api('/api/ops/options'), api('/api/ops/assets', { f: OS.f, sort: OS.sort, page: OS.page, size: OS.size })]);
+  const [opts, data, src] = await Promise.all([api('/api/ops/options'), api('/api/ops/assets', { f: OS.f, sort: OS.sort, page: OS.page, size: OS.size }), api('/api/sources')]);
   OS.opts = opts;
   OS.page = data.page;
   const search = h('input', { type: 'search', class: 'ops-search', placeholder: 'Search asset ID, PO, GRN, type, make, model, vendor, site, remarks…', value: OS.f.q || '',
@@ -57,7 +57,9 @@ V.ops = async (el) => {
     h('label', { class: 'small' }, 'Sort ', h('select', { onchange: e => { OS.sort = e.target.value; localStorage.setItem('aicOSort', OS.sort); route(); } }, SORTS.map(([v, l]) => h('option', { value: v, selected: v === OS.sort }, l)))),
     h('label', { class: 'small tgl' }, h('input', { type: 'checkbox', checked: OS.compact, onchange: e => { OS.compact = e.target.checked; localStorage.setItem('aicOCompact', OS.compact ? '1' : '0'); route(); } }), ' Compact'),
     h('span', { class: 'sp' }),
-    h('button', { class: 'viz-btn sec', onclick: () => { location.hash = 'viz'; } }, 'Visualize ▸'));
+    h('button', { class: 'sec', onclick: () => { location.hash = 'total'; } }, 'Total assets'),
+    h('button', { class: 'sec', onclick: () => { location.hash = 'monthwise'; } }, 'Month-wise'),
+    h('button', { class: 'viz-btn primary', onclick: () => { location.hash = 'viz'; } }, 'Visualize'));
   const fb = h('div', { class: 'filterbar' }, Object.entries(OPF).map(([k, l]) => msel(k, l, opts[k])),
     h('button', { class: 'ms-btn' + (OS.adv ? ' on' : ''), onclick: () => { OS.adv = !OS.adv; route(); } }, 'More filters ' + (OS.adv ? '▴' : '▾')));
   const adv = h('div', { class: 'filterbar adv', hidden: !OS.adv },
@@ -78,6 +80,7 @@ V.ops = async (el) => {
       h('colgroup', {}, ['c-x', 'c-id', 'c-eq', 'c-po', 'c-ven', 'c-proc', 'c-log', 'c-st', 'c-site', 'c-act'].map(c => h('col', { class: c }))),
       h('thead', {}, h('tr', {}, ['', 'Asset', 'Equipment', 'PO / GRN', 'Vendor', 'Procurement', 'Logistics', 'Status', 'Site', ''].map(t => h('th', {}, t)))),
       tbody));
+  const oldNote = data.old_hidden ? h('div', { class: 'old-note' }, `${fmtN(data.old_hidden)} old record(s) from earlier file versions are hidden. `, h('a', { onclick: () => { location.hash = 'total'; } }, 'View in Total assets'), ' · ', h('a', { onclick: () => drillOps({ currency: ['old'] }) }, 'Show here')) : '';
   if (!data.rows.length) tbody.append(h('tr', {}, h('td', { colspan: 10, class: 'empty' }, data.all_total ? 'No assets match these filters.' : 'No assets yet. Use “+ Add asset” or import the PO, DO and asset master files (Visualize ▸ Import).')));
   data.rows.forEach(r => tbody.append(...assetRow(r)));
   const pager = h('div', { class: 'pager' },
@@ -86,7 +89,7 @@ V.ops = async (el) => {
     h('span', {}, `Page ${data.page} / ${data.pages}`),
     h('button', { class: 'sec', disabled: data.page >= data.pages, onclick: () => { OS.page++; route(); } }, 'Next ›'),
     h('select', { onchange: e => { OS.size = +e.target.value; OS.page = 1; localStorage.setItem('aicOSize', OS.size); route(); } }, [10, 25, 50, 100, 200].map(n => h('option', { value: n, selected: n === OS.size }, n + ' / page'))));
-  el.append(top, fb, adv, chips, list, pager);
+  el.append(top, sourcesPanel(src), quickBar(opts), fb, adv, chips, oldNote, list, pager);
 };
 
 const ORIGIN = { manual: 'Manual entry', po: 'PO import', do: 'DO import', register: 'Asset master' };
@@ -101,6 +104,34 @@ function ddl(cls, options, onpick, attrs = {}) {
   return sel;
 }
 
+function setQuick(key, value) {
+  const cur = [].concat(OS.f[key] || []);
+  if (cur.length === 1 && String(cur[0]) === String(value)) delete OS.f[key]; else OS.f[key] = [value];
+  OS.page = 1; saveOF(); route();
+}
+function quickBar(opts) {
+  const isOn = (k, v) => { const c = [].concat(OS.f[k] || []); return c.length === 1 && String(c[0]) === String(v); };
+  const item = (k, v, label, n, tone) => h('button', { class: 'qf' + (isOn(k, v) ? ' on' : '') + (n ? '' : ' zero'), title: `Show ${label.toLowerCase()} (${n})`,
+    onclick: () => setQuick(k, v) }, tone ? h('i', { class: 'qd ' + tone }) : '', h('span', {}, label), h('b', {}, fmtN(n)));
+  const DEF = { proc: { '0': 'PO Initiated', '1': 'PO Done', '2': 'PI Received', '3': 'DO Received', '-1': 'Pre-existing (not tracked)' },
+    log: { none: 'Not dispatched', dispatched: 'Dispatched', in_transit: 'In Transit', located: 'Located' },
+    op: { active: 'Active', inactive: 'Inactive', idle: 'Idle', maintenance: 'Under Maintenance', not_assessed: 'Not assessed' } };
+  const fromOpt = (k, order, tones = {}) => order.map(v => { const o = (opts[k] || []).find(x => String(x.value) === v) || { value: v, label: DEF[k][v], count: 0 };
+    return (v === '-1' && !o.count) ? '' : item(k, o.value, o.label, o.count, tones[v]); });
+  const cnt = (k, v) => ((opts[k] || []).find(o => String(o.value) === v) || {}).count || 0;
+  const dq = opts.dq_counts || {};
+  const groups = [
+    ['Procurement', fromOpt('proc', ['0', '1', '2', '3', '-1'], { 0: 't-p0', 1: 't-p1', 2: 't-p2', 3: 't-ok', '-1': 't-mute' })],
+    ['Logistics', fromOpt('log', ['none', 'dispatched', 'in_transit', 'located'], { none: 't-mute', dispatched: 't-warn', in_transit: 't-warn', located: 't-ok' })],
+    ['Status', fromOpt('op', ['active', 'inactive', 'idle', 'maintenance', 'not_assessed'], { active: 't-ok', inactive: 't-mute', idle: 't-warn', maintenance: 't-bad', not_assessed: 't-none' })],
+    ['Pending information', [item('po_state', 'pending', 'PO pending', cnt('po_state', 'pending')), item('po_state', 'not_assigned', 'PO not assigned', cnt('po_state', 'not_assigned')),
+      item('grn_state', 'pending', 'GRN pending', cnt('grn_state', 'pending')), item('dq', 'no_site', 'No site', dq.no_site || 0), item('dq', 'link', 'Possible links', dq.link || 0),
+      item('dq', 'conflict', 'Import conflicts', dq.conflict || 0)]]];
+  return h('div', { class: 'qbar' }, groups.map(([t, items]) => h('div', { class: 'qg' }, h('div', { class: 'qg-t' }, t), h('div', { class: 'qg-i' }, items))));
+}
+const fl = (key, value, text, cls = '') => value == null || value === '' || value === '—' ? h('span', { class: cls }, text) :
+  h('a', { class: 'fl ' + cls, title: 'Show all assets with this value', onclick: (e) => { e.stopPropagation(); setQuick(key, value); } }, text);
+
 function assetRow(r) {
   const tr = h('tr', { class: 'a-row' + (r.status !== 'active' ? ' archived' : '') });
   const det = h('tr', { class: 'a-det', hidden: true }, h('td', { colspan: 10 }));
@@ -113,11 +144,12 @@ function assetRow(r) {
   const warn = r.dq.length ? h('span', { class: 'dq', title: r.dq.join('\n') }, '!') : '';
   tr.append(
     h('td', {}, tg),
-    h('td', {}, h('div', { class: 'id' }, h('a', { onclick: () => assetProfile(r.asset_id) }, r.asset_id), warn), sub(ORIGIN[r.origin] || r.origin)),
-    h('td', { class: 'eq' }, h('div', { class: 'trunc', title: `${r.model} · ${r.make}` }, h('b', {}, r.model), h('span', { class: 'muted' }, ' · ' + r.make)),
-      sub(h('span', { class: 'trunc' }, r.type), r.qty && r.qty !== 1 ? h('span', { class: 'qty' }, `×${fmtN(r.qty, 2)}`) : '')),
-    h('td', {}, h('div', { class: 'trunc' }, r.po_display), sub('GRN ' + r.grn_display)),
-    h('td', {}, h('div', { class: 'trunc', title: r.vendor }, r.vendor), sub(r.credit_raw ? `Credit ${r.credit_days != null ? r.credit_days + ' d' : r.credit_raw}` : 'Credit —')),
+    h('td', {}, h('div', { class: 'id' }, h('a', { onclick: () => assetProfile(r.asset_id) }, r.asset_id), warn), sub(ORIGIN[r.origin] || r.origin, r.currency === 'old' ? h('span', { class: 'sbadge b-mute' }, 'Old') : '')),
+    h('td', { class: 'eq' }, h('div', { class: 'trunc', title: `${r.model} · ${r.make}` }, fl('model', r.model, h('b', {}, r.model)), h('span', { class: 'muted' }, ' · '), fl('make', r.make, r.make, 'muted')),
+      sub(h('span', { class: 'trunc' }, fl('type', r.type, r.type)), r.qty && r.qty !== 1 ? h('span', { class: 'qty' }, `×${fmtN(r.qty, 2)}`) : '')),
+    h('td', {}, h('div', { class: 'trunc' }, r.po_state === 'value' ? r.po_display : fl('po_state', r.po_state || 'None', r.po_display, 'ph')),
+      sub('GRN ', r.grn_state === 'value' ? r.grn_display : fl('grn_state', r.grn_state || 'None', r.grn_display, 'ph'))),
+    h('td', {}, h('div', { class: 'trunc', title: r.vendor }, fl('vendor', r.vendor, r.vendor)), sub(r.credit_raw ? `Credit ${r.credit_days != null ? r.credit_days + ' d' : r.credit_raw}` : 'Credit —')),
     h('td', {}, procCell(r)),
     h('td', {}, logCell(r)),
     h('td', {}, statusCell(r)),
@@ -186,7 +218,7 @@ function siteCell(r) {
   const acts = ddl('site-act', [['', '▾', { selected: true, hidden: true }], ['assign', r.intended_site ? 'Change destination…' : 'Assign site…'], ['confirm', 'Confirm site…'], ['transfer', 'Transfer…'], ['remove', 'Remove…']],
     (v) => siteForm(r, v), { title: 'Site actions' });
   return h('div', { class: 'site' },
-    h('div', { class: 'site-l' }, h('div', { class: 'trunc' + (name ? '' : ' muted'), title: name || '' }, name || 'Unallocated'),
+    h('div', { class: 'site-l' }, h('div', { class: 'trunc' + (name ? '' : ' muted'), title: name || '' }, fl('site', r.site, name || 'Unallocated')),
       sub(h('span', { class: 'dot s-' + r.site_state }), SITEST[r.site_state] || r.site_state, r.site_status && r.site_status !== 'n/a' && r.site_status !== 'active' ? ` · site ${r.site_status}` : '')),
     acts);
 }

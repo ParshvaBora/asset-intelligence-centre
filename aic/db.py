@@ -153,6 +153,16 @@ CREATE TABLE IF NOT EXISTS po_do_link (
   PRIMARY KEY (do_line_key)
 );
 
+CREATE TABLE IF NOT EXISTS txn_asset_link (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,              -- do (DO line -> asset) | po (asset -> PO line)
+  src_key TEXT NOT NULL,           -- do_line_key, or identity_key of the asset for kind=po
+  identity_key TEXT, po_line_key TEXT,
+  link_class TEXT NOT NULL,        -- verified | high_confidence | probable | ambiguous | unmatched | contradictory | no_reference
+  method TEXT, evidence TEXT, candidate_count INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_tal ON txn_asset_link(kind, src_key);
+
 CREATE TABLE IF NOT EXISTS vocab_obs (
   field TEXT NOT NULL, raw TEXT NOT NULL, normalised TEXT, canonical TEXT,
   semantic_role TEXT, match_class TEXT, method TEXT, row_count INTEGER, source_role TEXT,

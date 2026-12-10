@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from .. import db, paths
 from ..domain import vocab as V
 from ..domain.text import clean, compact, ident, is_null, norm, parse_date, parse_number
-from . import podo
+from . import assetlink, podo
 
 UNALLOCATED_WORDS = re.compile(r"^(UNALLOCATED|NOT ALLOCATED|UN-ALLOCATED|NOT ASSIGNED|UNASSIGNED)$")
 TRANSFER_RE = re.compile(r"\b(TRANSFER|STN|STOCK TRANSFER|INTER ?SITE|INTER ?BRANCH|BRANCH TRANSFER|SHIFTING)\b")
@@ -446,7 +446,7 @@ class Builder:
     def run(self) -> dict:
         t0 = __import__("time").time()
         with db.transaction(self.con):
-            for t in ("asset_obs", "site", "po_line", "do_line", "po_do_link", "vocab_obs"):
+            for t in ("asset_obs", "site", "po_line", "do_line", "po_do_link", "txn_asset_link", "vocab_obs"):
                 self.con.execute(f"DELETE FROM {t}")
             self.con.execute("DELETE FROM data_quality_issue WHERE phase='build'")
             n_obs = self.build_assets()
@@ -454,6 +454,7 @@ class Builder:
             n_po = self.build_po()
             n_do = self.build_do()
             n_link = podo.link(self.con, self)
+            n_alink = assetlink.link(self.con)
             for (fld, raw, role), e in self.vocab_counter.items():
                 self.con.execute("INSERT OR REPLACE INTO vocab_obs VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                                  (fld, raw, norm(raw), e["canonical"], e["role"], e["class"], e["method"], e["n"], role, e["suggestion"], e["score"]))
@@ -461,7 +462,7 @@ class Builder:
             ver = int(db.get_state(self.con, "build_version", 0)) + 1
             db.set_state(self.con, "build_version", ver)
             db.set_state(self.con, "last_build", db.now())
-            res = {"asset_observations": n_obs, "po_lines": n_po, "do_lines": n_do, "links": n_link, "dq_issues": len(self.dq),
+            res = {"asset_observations": n_obs, "po_lines": n_po, "do_lines": n_do, "links": n_link, "asset_links": n_alink, "dq_issues": len(self.dq),
                    "build_version": ver, "seconds": round(__import__("time").time() - t0, 3)}
             db.audit(self.con, "canonical_rebuild", **res)
         return res

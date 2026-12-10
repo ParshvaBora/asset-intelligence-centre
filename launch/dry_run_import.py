@@ -88,14 +88,17 @@ def main(argv=None):
                     use_sheets.append(s["sheet"])
                 cand.append(((fit.get(role) or 0), s["sheet"]))
             print(f"  report date detected: {'yes' if prof.get('detected_as_of') else 'no'}")
-            if not use_sheets and cand and max(cand)[0] > 0:
-                use_sheets = [max(cand)[1]]
+            from aic import sources
+            sm = sources.stage_summary(prof, role, con)
+            use_sheets = [x["sheet"] for x in sm["sheets"] if x.get("selected")]   # same selection as the Data Sources panel
+            print(f"  Data Sources panel: validation={sm['validation']} sheets_selected={len(use_sheets)} records={sm['records']} "
+                  f"missing_key_fields={sm['missing_key_fields'] or '-'} issues={len(sm['issues'])}")
             if not use_sheets:
                 print("  FAIL: no sheet looks like this role")
                 ok = False
                 continue
             try:
-                res = importer.commit_import(con, path, role, sheet_names=use_sheets)
+                res = importer.commit_import(con, path, role, sheet_names=use_sheets, original_name=path.name)
                 print(f"  dry-run import: {res['status']} (sheets used: {len(use_sheets)})")
             except Exception as e:  # noqa: BLE001
                 print(f"  FAIL: import error {type(e).__name__}")
@@ -116,6 +119,21 @@ def main(argv=None):
         print("  ops KPIs:", {k["id"]: k["value"] for k in o.kpis()})
         o.visualize()
         print("  visualize: OK")
+        from aic import sources
+        print("\n=== data sources, versions, total assets, month-wise ===")
+        print("  versions captured:", sources.capture_versions(con, engine.get(con)))
+        st = sources.status(con, {k["id"]: k["value"] for k in o.kpis()})
+        print("  measures:", st["measures"])
+        print("  reconciliation:", st["reconciliation"])
+        print("  per source:", {r: {"records": v["records"], "errors": v["dq"]["errors"], "warnings": v["dq"]["warnings"], "template_set": bool(v["template"])}
+                                for r, v in st["sources"].items()})
+        t = sources.total_assets(con)
+        print(f"  total assets: current={t['current']['total']} with_identifier={t['current']['verified']} with_site={t['current']['with_site']} "
+              f"previous={'none' if not t['previous'] else t['previous']['total']} versions={len(t['versions'])}")
+        m = sources.monthwise(con)
+        print(f"  month-wise: months={len(m['months'])} months_with_master_file={len(m['snapshot_months'])} "
+              f"departments={len(m['by_department'])} types={len(m['by_type'])}")
+        print(f"  old records hidden from dashboard: {o.old_count()}")
     except Exception as e:  # noqa: BLE001
         ok = False
         tb = traceback.extract_tb(e.__traceback__)[-1]

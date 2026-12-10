@@ -20,13 +20,13 @@ Requirements: Python 3.10+ (3.12 tested) and `openpyxl` (pinned in `requirements
 
 ## First import of your files
 
-1. Start the app → **Visualize ▸** → left menu **Import & data quality**.
-2. Pick each file and its role:
-   * your purchase-order workbook → **PO**
-   * your delivery-order workbook → **DO**
-   * your master asset workbook → **Asset management** (asset master)
-3. Check the suggested column mapping (every column is shown; unmapped columns are kept as extra data), set the report date if it was not detected, and commit.
-4. Return to **Asset Management**. Imported records appear with their state taken from the evidence.
+1. Start the app. The **Data sources** panel is at the top of Asset Management.
+2. Drop each file on its own slot:
+   * your purchase-order workbook → **Purchase Order file**
+   * your delivery-order workbook → **Delivery Order file**
+   * your master asset workbook → **Master Asset file**
+3. Check each card (worksheets, records, report date, warnings; *Review mapping* if advised) and click **Analyse & Reconcile All Files**.
+4. The asset register below fills automatically. **Total assets** and **Month-wise** (top right) compare uploads over time. Later uploads replace the current data; earlier versions are kept as old data.
 
 Optional pre-check without touching the database (prints counts and structure only, never cell contents):
 ```

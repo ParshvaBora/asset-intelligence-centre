@@ -84,6 +84,11 @@ class Analytics:
         for o in self.obs:
             by_key[self.uf.find(o["identity_key"])].append(o)
         latest_snapshot = max((o["snapshot_date"] for o in self.obs), default=None)
+        # "latest" is the latest master FILE (batch) on/before as-of, not the latest row date:
+        # a register with a per-row date column must not make most of its own rows look missing
+        latest_batches = {r[0] for r in self.con.execute(
+            "SELECT batch_id FROM import_batch WHERE role='asset' AND status='committed' AND as_of_date=("
+            "SELECT MAX(as_of_date) FROM import_batch WHERE role='asset' AND status='committed' AND as_of_date<=?)", (self.as_of,))}
         stale_days = int(self.settings["stale_allocation_days"])
         out = []
         for key, os_ in by_key.items():
@@ -165,7 +170,7 @@ class Analytics:
                 "observations": len(os_), "latest_rows": len(latest),
                 "days_since_observed": _days(last_date, self.as_of),
                 "allocation_age_days": _days(first["allocation_date"], self.as_of),
-                "missing_from_latest": bool(latest_snapshot and last_date < latest_snapshot),
+                "missing_from_latest": bool(latest_batches) and not any(o["batch_id"] in latest_batches for o in os_),
                 "stale": (_days(last_date, self.as_of) or 0) > stale_days,
                 "idle_since": idle_since, "idle_days_lower_bound": _days(idle_since, self.as_of) if idle_since else None,
                 "transfers": transfers, "history": hist, "conflicts": conflicts,

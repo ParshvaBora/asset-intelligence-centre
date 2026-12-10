@@ -264,7 +264,7 @@ def sync(con) -> dict:
                     row[rc] = v["raw"] if v else None
                     row[sc] = (v["std"] or v["raw"]) if v else None
                     row[f + "_choice"] = "standardised" if v else None
-                new = _create(con, "register", sk, row, eff)
+                new = _create(con, "register", sk, row, a.get("first_observed") or eff)  # added = first master file it appears in
                 if site:
                     event(con, new["asset_id"], "logistics", "located", None, "Located", source="import", ref=sk, effective_at=eff, cycle=0)
                     event(con, new["asset_id"], "site", "observed", None, row["confirmed_site"], source="import", ref=sk, effective_at=eff)
@@ -342,8 +342,8 @@ def sync(con) -> dict:
             else:
                 stats["updated_po"] += 1
             e = dict(con.execute("SELECT * FROM op_asset WHERE asset_id=?", (existing["asset_id"],)).fetchone())
-            if e["status"] != "active":
-                continue
+            if e["status"] != "active" or e["origin"] == "register":
+                continue  # a transaction linked to an existing register asset never rewrites its history
             _advance_from_evidence(con, e, target, evidence)
             if grn:
                 apply_field(con, e, "grn_no", grn, source_ref=ref)
@@ -365,6 +365,23 @@ def sync(con) -> dict:
         po_records = [dict(r) for r in con.execute("SELECT * FROM op_asset WHERE origin='po' AND status='active'")]
         for d in db.rows(con, "SELECT d.*, l.link_class FROM do_line d LEFT JOIN po_do_link l USING(do_line_key)"):
             if d["do_line_key"] in linked_do or d["is_transfer"] or d["is_reversal"] or d["link_class"] == "transfer":
+                # a DO record created while this line had no PO link: once the PO link exists, the PO record carries it
+                orphan = by_source.get("DO:" + d["do_line_key"])
+                po_key = con.execute("SELECT po_line_key FROM po_do_link WHERE do_line_key=?", (d["do_line_key"],)).fetchone()
+                po_rec = by_source.get("PO:" + po_key[0]) if po_key and po_key[0] else None
+                if orphan and orphan["origin"] == "do" and po_rec and po_rec["asset_id"] != orphan["asset_id"]:
+                    o = dict(con.execute("SELECT * FROM op_asset WHERE asset_id=?", (orphan["asset_id"],)).fetchone())
+                    if o["status"] == "active" and json.loads(o["manual_fields"] or "[]") == []:
+                        con.execute("UPDATE op_asset SET source_key=NULL, status='merged', merged_into=?, updated_at=?, version=version+1 WHERE asset_id=?",
+                                    (po_rec["asset_id"], db.now(), o["asset_id"]))
+                        event(con, o["asset_id"], "link", "merged_into", None, po_rec["asset_id"], source="system",
+                              note="DO line is now linked to its PO line; the PO record carries it")
+                        p = dict(con.execute("SELECT * FROM op_asset WHERE asset_id=?", (po_rec["asset_id"],)).fetchone())
+                        _update(con, p, {"linked_keys": json.dumps(sorted(set(json.loads(p["linked_keys"])) | {"DO:" + d["do_line_key"]}))})
+                        by_source["DO:" + d["do_line_key"]] = p
+                        stats["do_records_merged"] += 1
+                    elif o["status"] == "active" and decided.get((po_rec["asset_id"], "DO:" + d["do_line_key"])) is None:
+                        propose(po_rec, "DO:" + d["do_line_key"], 0.9, "DO line now linked to this PO line; DO record has manual edits - confirm")
                 continue
             sk = "DO:" + d["do_line_key"]
             ex = json.loads(d["extra_json"] or "{}")
@@ -402,8 +419,8 @@ def sync(con) -> dict:
             else:
                 stats["updated_do"] += 1
             e = dict(con.execute("SELECT * FROM op_asset WHERE asset_id=?", (existing["asset_id"],)).fetchone())
-            if e["status"] != "active":
-                continue
+            if e["status"] != "active" or e["origin"] == "register":
+                continue  # a transaction linked to an existing register asset never rewrites its history
             _advance_from_evidence(con, e, PROC_FINAL, [(3, d["do_date"], ref)])
             if e["proc_stage"] in (PROC_FINAL, PROC_HISTORICAL) and "log_stage" not in _manual(e):
                 if d["receipt_date"] or (d["qty_received"] or 0) > 0:
@@ -411,6 +428,52 @@ def sync(con) -> dict:
                     _log_from_evidence(con, e, "located", d["to_site_raw"], d["receipt_date"], ref + " receipt")
                 elif d["dispatch_date"] or (d["qty_dispatched"] or 0) > 0:
                     _log_from_evidence(con, e, "dispatched", None, d["dispatch_date"], ref)
+
+        # ---------------- transaction <-> physical asset links (aic.reconciliation.assetlink)
+        holder = {}
+        for r in con.execute("SELECT asset_id, source_key, linked_keys FROM op_asset WHERE status='active'"):
+            for key in [r["source_key"], *json.loads(r["linked_keys"] or "[]")]:
+                if key:
+                    holder[key] = r["asset_id"]
+        reg_of = {}
+        for a in A.assets:
+            rid = holder.get("REG:" + a["asset_key"])
+            if rid:
+                for x in (a["asset_key"], *a["merged_keys"]):
+                    reg_of[x] = rid
+        do_to_po = {r[0]: r[1] for r in con.execute("SELECT do_line_key, po_line_key FROM po_do_link WHERE po_line_key IS NOT NULL AND link_class IN (%s)" % ",".join("?" * len(COUNTED)), COUNTED)}
+        label = {"verified": "Verified", "high_confidence": "High confidence", "probable": "Probable"}
+        for l in db.rows(con, "SELECT * FROM txn_asset_link WHERE identity_key IS NOT NULL AND link_class IN ('verified','high_confidence','probable')"):
+            rid = reg_of.get(l["identity_key"])
+            if not rid:
+                continue
+            if l["kind"] == "do":
+                other_sk = "PO:" + do_to_po[l["src_key"]] if l["src_key"] in do_to_po else "DO:" + l["src_key"]
+            else:
+                if not l["po_line_key"]:
+                    continue
+                other_sk = "PO:" + l["po_line_key"]
+            oid = holder.get(other_sk)
+            if oid == rid or decided.get((rid, other_sk)):
+                continue
+            why = f"{label[l['link_class']]} ({'DO' if l['kind'] == 'do' else 'PO'} to asset): {l['evidence']}"
+            other = con.execute("SELECT * FROM op_asset WHERE asset_id=?", (oid,)).fetchone() if oid else None
+            auto = l["kind"] == "do" and l["link_class"] == "verified" and other_sk.startswith("DO:") and \
+                (other is None or (other["origin"] == "do" and json.loads(other["manual_fields"] or "[]") == []))
+            if auto:
+                reg = dict(con.execute("SELECT * FROM op_asset WHERE asset_id=?", (rid,)).fetchone())
+                if other is not None:
+                    con.execute("UPDATE op_asset SET source_key=NULL, status='merged', merged_into=?, updated_at=?, version=version+1 WHERE asset_id=?",
+                                (rid, db.now(), oid))
+                    event(con, oid, "link", "merged_into", None, rid, source="system", note=why)
+                _update(con, reg, {"linked_keys": json.dumps(sorted(set(json.loads(reg["linked_keys"])) | {other_sk}))})
+                con.execute("INSERT OR IGNORE INTO op_link_candidate(asset_id, source_key, reason, score, status, created_at, decided_at) VALUES (?,?,?,?,?,?,?)",
+                            (rid, other_sk, why, 1.0, "linked", db.now(), db.now()))
+                event(con, rid, "link", "linked", None, other_sk, source="system", note="Linked automatically - " + why)
+                holder[other_sk] = rid
+                stats["auto_linked_do"] += 1
+            elif oid:
+                propose({"asset_id": rid}, other_sk, {"verified": 0.9, "high_confidence": 0.8, "probable": 0.6}[l["link_class"]], why)
 
         # ---------------- manual assets vs existing PO-origin records (added after import)
         for m in manual:

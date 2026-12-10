@@ -26,7 +26,7 @@ from ..security import netguard
 
 netguard.install()
 
-from .. import backup, db, exports, paths  # noqa: E402
+from .. import backup, db, exports, paths, sources  # noqa: E402
 from ..actions import engine as actions  # noqa: E402
 from ..analytics import engine as analytics  # noqa: E402
 from ..ingestion import importer, mapping  # noqa: E402
@@ -299,7 +299,11 @@ GET = {"/api/status": g_status, "/api/filters": g_filters, "/api/overview": g_ov
 
 # ------------------------------------------------------------------ POST handlers
 def p_upload(body, headers):
-    name = os.path.basename(headers.get("X-Filename", "upload.xlsx"))
+    name = headers.get("X-Filename", "upload.xlsx")
+    if headers.get("X-Filename-Enc") == "1":
+        from urllib.parse import unquote
+        name = unquote(name)
+    name = os.path.basename(name)
     ext = Path(name).suffix.lower()
     limit = int(paths.settings()["max_upload_mb"]) * 1024 * 1024
     if len(body) > limit:
@@ -325,7 +329,7 @@ def p_inbox(data, _h):
 
 def _profile(token, role=None):
     u = UPLOADS[token]
-    prof = importer.profile_file(u["path"], con(), role_hint=role)
+    prof = importer.profile_file(u["path"], con(), role_hint=role, original_name=u["name"])
     prof["file_name"] = u["name"]
     return {"token": token, "profile": prof}
 
@@ -433,7 +437,89 @@ def rebuild_all(c) -> dict:
     res = build.rebuild(c)
     res["ops_sync"] = ops_sync.sync(c)
     _snapshot(c)
+    try:
+        res["versions_captured"] = sources.capture_versions(c, analytics.get(c))
+    except Exception:  # version snapshots never block an import
+        log("WARN versions " + traceback.format_exc().splitlines()[-1])
     return res
+
+
+# ------------------------------------------------------------------ data sources (three primary files)
+def _kpis():
+    try:
+        return {k["id"]: k["value"] for k in OV().kpis()}
+    except Exception:
+        return {}
+
+
+def g_sources(q):
+    with _LOCK:
+        return sources.status(con(), _kpis())
+
+
+def p_sources_stage(body, headers):
+    role = headers.get("X-Role", "")
+    if role not in sources.ROLES:
+        raise ValueError("Unknown source")
+    r = p_upload(body, headers)
+    r = _profile(r["token"], role)
+    r["summary"] = sources.stage_summary(r["profile"], role, con())
+    r["role"] = role
+    return r
+
+
+def p_sources_analyse(data, _h):
+    items = data.get("items") or []
+    order = {"asset": 0, "po": 1, "do": 2}
+    results = []
+    with _LOCK:
+        c = con()
+        for it in sorted(items, key=lambda x: order.get(x.get("role"), 9)):
+            try:
+                results.append(sources.commit_staged(c, it, UPLOADS))
+            except Exception as e:  # one bad file never blocks the others; nothing partial is committed for it
+                results.append({"role": it.get("role"), "status": "error", "error": f"{type(e).__name__}: {e}"})
+            u = UPLOADS.pop(it.get("token"), None)
+            if u and not u.get("inbox"):
+                u["path"].unlink(missing_ok=True)
+        build_res = rebuild_all(c)
+        with db.transaction(c):
+            db.set_state(c, "sources_last_analysis", db.now())
+    return {"results": results, "build": build_res, "status": g_sources({})}
+
+
+def p_sources_remove(data, _h):
+    with _LOCK:
+        ids = sources.remove(con(), data["role"], data.get("reason", ""))
+        rebuild_all(con())
+    return {"removed": ids, "status": g_sources({})}
+
+
+def p_sources_restore(data, _h):
+    with _LOCK:
+        r = sources.restore_version(con(), int(data["batch_id"]))
+        rebuild_all(con())
+    return {**r, "status": g_sources({})}
+
+
+def p_sources_template(data, _h):
+    with _LOCK:
+        return sources.set_template(con(), data["role"], data.get("batch_id"))
+
+
+def g_total_assets(q):
+    with _LOCK:
+        return sources.total_assets(con())
+
+
+def g_monthwise(q):
+    with _LOCK:
+        return sources.monthwise(con())
+
+
+GET.update({"/api/sources": g_sources, "/api/sources/total": g_total_assets, "/api/sources/monthly": g_monthwise})
+POST.update({"/api/sources/stage": p_sources_stage, "/api/sources/analyse": p_sources_analyse, "/api/sources/remove": p_sources_remove,
+             "/api/sources/restore": p_sources_restore, "/api/sources/template": p_sources_template})
 
 
 def _snapshot(c):
@@ -589,7 +675,7 @@ class Handler(BaseHTTPRequestHandler):
             fn = POST.get(u.path) or (_ops_post(OPS_POST[u.path]) if u.path in OPS_POST else None)
             if not fn:
                 return self._json(404, {"error": "not found"})
-            data = body if u.path == "/api/import/upload" else (json.loads(body or b"{}"))
+            data = body if u.path in ("/api/import/upload", "/api/sources/stage") else (json.loads(body or b"{}"))
             return self._json(200, fn(data, self.headers))
         except Exception as e:
             log("ERROR " + traceback.format_exc().splitlines()[-1])
@@ -621,6 +707,10 @@ def serve(port: int | None = None, open_browser: bool = False):
         build.rebuild(c)
     ops_sync.sync(c)
     _snapshot(c)
+    try:
+        sources.capture_versions(c, analytics.get(c))
+    except Exception:
+        log("WARN versions " + traceback.format_exc().splitlines()[-1])
     SELFTEST = netguard.self_test()
     port = int(port or paths.settings()["port"])
     SERVER = ThreadingHTTPServer(("127.0.0.1", port), Handler)  # loopback only; never 0.0.0.0

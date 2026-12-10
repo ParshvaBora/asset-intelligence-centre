@@ -2,7 +2,7 @@
 
 ## Benchmark (measured, not targets)
 Hardware: Apple M2, 8 GB RAM, macOS 27. Python 3.12.4, openpyxl 3.1.5.
-* Synthetic set (4 workbooks, ~180 rows): import + rebuild + sync < 1 s; test suite 53 tests ≈ 11 s.
+* Synthetic set (4 workbooks, ~180 rows): import + rebuild + sync < 1 s; test suite 60 tests ≈ 11 s.
 * Production-size register (≈10 MB compressed workbook, ~1,000+ records): about 1–2 minutes end-to-end, dominated by reading the workbook.
 * Bottleneck: openpyxl parsing of very large sheet XML (two streaming passes: cached values + formulas). The earlier full-load reader did not finish in 10 minutes; the streaming reader is now used.
 
@@ -17,3 +17,6 @@ Hardware: Apple M2, 8 GB RAM, macOS 27. Python 3.12.4, openpyxl 3.1.5.
 8. Public research fetches fail behind TLS-inspecting proxies until the corporate CA is installed for Python (verification is never disabled).
 9. Monthly comparison starts at the first recorded event; history before the first import cannot be reconstructed.
 10. Duplicate detection for manual entries is limited to same PO + make + model; other duplicates are found via Review ▸ Possible duplicates.
+11. Month-wise and Total assets history start with the uploads made in this application. Earlier months can be added by uploading those months' master files (report date from the file name/title, or set on the card).
+12. When a PO/DO workbook has no recognisable PO/DO number column, so PO→DO and DO→asset matching stays *unmatched* until such a column is mapped (Review mapping). Asset→PO references in the master file then show as *unmatched* (PO not in the PO file).
+13. Quick-filter counts on the dashboard cover all current records; they do not narrow with other active filters.

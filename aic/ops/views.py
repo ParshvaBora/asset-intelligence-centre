@@ -55,6 +55,14 @@ class Ops:
         self.conflicts = Counter(r[0] for r in con.execute("SELECT asset_id FROM op_conflict WHERE status='open'"))
         self.link_cands = Counter(r[0] for r in con.execute("SELECT asset_id FROM op_link_candidate WHERE status='open'"))
         self._site_status: dict[str, str] = {}
+        # which import keys are present in the CURRENT version of each source file
+        self.current_keys = {"PO:" + r[0] for r in con.execute("SELECT po_line_key FROM po_line")}
+        self.current_keys |= {"DO:" + r[0] for r in con.execute("SELECT do_line_key FROM do_line")}
+        try:
+            from ..analytics import engine as _an
+            self.current_keys |= {"REG:" + a["asset_key"] for a in _an.get(con).assets if not a.get("missing_from_latest")}
+        except Exception:
+            pass
         self.rows = [self._row(dict(r)) for r in con.execute("SELECT * FROM op_asset WHERE status!='merged' ORDER BY seq")]
 
     def _ss(self, name):
@@ -98,10 +106,19 @@ class Ops:
             dq.append("Located - site awaiting verification")
         if a["credit_state"] in ("unclassified", "multiple"):
             dq.append("Credit period needs review")
+        import_keys = [k for k in [a["source_key"], *json.loads(a["linked_keys"] or "[]")] if k and k[:3] in ("PO:", "DO:", "REG")]
+        if not import_keys:
+            currency = "manual"
+        elif any(k in self.current_keys for k in import_keys):
+            currency = "current"
+        else:
+            currency = "old"
+            src = {"PO": "PO", "DO": "DO", "RE": "master asset"}[import_keys[0][:2]]
+            dq.append(f"Not in the latest {src} file - kept as an old record")
         since = a["op_status_since"]
         cur_site = a["confirmed_site"]
         return {
-            "asset_id": a["asset_id"], "version": a["version"], "origin": a["origin"], "status": a["status"],
+            "asset_id": a["asset_id"], "version": a["version"], "origin": a["origin"], "status": a["status"], "currency": currency,
             "archive_reason": a["archive_reason"], "source_key": a["source_key"], "erp_asset_code": a["erp_asset_code"],
             "type": a["type_std"] or a["type_raw"] or "—", "type_raw": a["type_raw"],
             "make": a["make_std"] or a["make_raw"] or "—", "make_raw": a["make_raw"],
@@ -140,7 +157,8 @@ class Ops:
     # ------------------------------------------------------------------ list
     FILTERS = {"proc": "proc_stage", "log": "log_stage", "op": "op_status", "site": "site", "site_state": "site_state",
                "site_status": "site_status", "dept": "department", "type": "type", "make": "make", "model": "model",
-               "vendor": "vendor", "foc": "foc_class", "credit": "credit_band", "origin": "origin", "status": "status"}
+               "vendor": "vendor", "foc": "foc_class", "credit": "credit_band", "origin": "origin", "status": "status", "currency": "currency",
+               "po_state": "po_state", "grn_state": "grn_state"}
     SEARCH = ("asset_id", "erp_asset_code", "po_no", "grn_no", "type", "type_raw", "make", "make_raw", "model", "model_raw",
               "vendor", "vendor_raw", "remarks", "department", "intended_site", "confirmed_site", "previous_site", "credit_raw", "foc_raw")
     SORTS = {
@@ -153,10 +171,21 @@ class Ops:
         "asset_id": (lambda r: r["asset_id"], False),
     }
 
+    DQ_PRED = {"any": lambda r: r["dq_count"] > 0, "review": lambda r: bool(r["review_flags"]),
+               "placeholder": lambda r: r["po_state"] in ("pending", "not_assigned") or r["grn_state"] in ("pending", "not_assigned"),
+               "conflict": lambda r: r["conflicts"] > 0, "link": lambda r: r["link_candidates"] > 0,
+               "no_site": lambda r: not (r["confirmed_site"] or r["intended_site"]),
+               "awaiting_verification": lambda r: r["site_state"] == "awaiting_verification",
+               "eta_passed": lambda r: r["eta_passed"], "not_assessed": lambda r: r["op_status"] == "not_assessed",
+               "physical": lambda r: r["physical_verified"], "allocated": lambda r: bool(r["confirmed_site"] or r["intended_site"]),
+               "inactive_site": lambda r: r["site_status"] == "inactive"}
+
     def filter(self, f: dict) -> list[dict]:
         res = self.rows
         status = f.get("status") or ["active"]
         res = [r for r in res if r["status"] in status]
+        if not f.get("currency"):  # old records (no longer in the latest files) live in Total assets unless asked for
+            res = [r for r in res if r["currency"] != "old"]
         for k, col in self.FILTERS.items():
             if k == "status":
                 continue
@@ -166,14 +195,7 @@ class Ops:
                 res = [r for r in res if str(r[col]) in vs]
         dqf = f.get("dq") or []
         for d in dqf:
-            pred = {"any": lambda r: r["dq_count"] > 0, "review": lambda r: bool(r["review_flags"]),
-                    "placeholder": lambda r: r["po_state"] in ("pending", "not_assigned") or r["grn_state"] in ("pending", "not_assigned"),
-                    "conflict": lambda r: r["conflicts"] > 0, "link": lambda r: r["link_candidates"] > 0,
-                    "no_site": lambda r: not (r["confirmed_site"] or r["intended_site"]),
-                    "awaiting_verification": lambda r: r["site_state"] == "awaiting_verification",
-                    "eta_passed": lambda r: r["eta_passed"], "not_assessed": lambda r: r["op_status"] == "not_assessed",
-                    "physical": lambda r: r["physical_verified"], "allocated": lambda r: bool(r["confirmed_site"] or r["intended_site"]),
-                    "inactive_site": lambda r: r["site_status"] == "inactive"}.get(d)
+            pred = self.DQ_PRED.get(d)
             if pred:
                 res = [r for r in res if pred(r)]
         for k, col, cmp in (("created_from", "added_at", "ge"), ("created_to", "added_at", "le"),
@@ -210,15 +232,19 @@ class Ops:
         pages = max(1, -(-len(res) // size))
         page = max(1, min(int(page or 1), pages))
         return {"rows": res[(page - 1) * size: page * size], "total": len(res), "page": page, "pages": pages, "size": size,
-                "all_total": sum(1 for r in self.rows if r["status"] == "active")}
+                "all_total": sum(1 for r in self.rows if r["status"] == "active" and r["currency"] != "old"),
+                "old_hidden": 0 if f.get("currency") else self.old_count()}
 
     def options(self) -> dict:
-        act = [r for r in self.rows if r["status"] == "active"]
+        allact = [r for r in self.rows if r["status"] == "active"]
+        cur = [r for r in allact if r["currency"] != "old"]
         o = {}
         for k, col in self.FILTERS.items():
-            c = Counter(str(r[col]) for r in act)
+            c = Counter(str(r[col]) for r in (allact if k == "currency" else cur))
             o[k] = [{"value": v, "count": n, "label": self._label(k, v)} for v, n in sorted(c.items(), key=lambda x: (self._order(k, x[0]), x[0]))]
         o["status"] = [{"value": "active", "label": "Active records"}, {"value": "archived", "label": "Archived"}]
+        o["dq_counts"] = {k: sum(1 for r in cur if p(r)) for k, p in self.DQ_PRED.items()}
+        o["total_current"] = len(cur)
         return o
 
     @staticmethod
@@ -231,6 +257,12 @@ class Ops:
             return OP_LABEL.get(v, v)
         if k == "foc":
             return FOC_LABEL.get(v, v)
+        if k in ("po_state", "grn_state"):
+            what = "PO" if k == "po_state" else "GRN"
+            return {"value": f"{what} recorded", "pending": f"{what} pending", "not_assigned": f"{what} not assigned",
+                    "not_applicable": f"{what} not applicable", "missing": f"{what} missing", "None": f"{what} missing"}.get(v, v)
+        if k == "currency":
+            return {"current": "In latest files", "manual": "Added manually", "old": "Old (not in latest files)"}.get(v, v)
         if k == "site_state":
             return {"none": "No site", "intended": "Intended only", "awaiting_verification": "Awaiting verification", "confirmed": "Confirmed"}.get(v, v)
         return v
@@ -285,7 +317,10 @@ class Ops:
 
     # ------------------------------------------------------------------ Visualize
     def _act(self):
-        return [r for r in self.rows if r["status"] == "active"]
+        return [r for r in self.rows if r["status"] == "active" and r["currency"] != "old"]
+
+    def old_count(self) -> int:
+        return sum(1 for r in self.rows if r["status"] == "active" and r["currency"] == "old")
 
     def kpis(self) -> list[dict]:
         rows = self._act()
@@ -313,6 +348,7 @@ class Ops:
             k("unallocated", "Unallocated", sum(not (r["confirmed_site"] or r["intended_site"]) for r in rows), {"dq": ["no_site"]}),
             k("sites_active", "Active sites (with assets)", len(sites_active), {"site_status": ["active"]}),
             k("sites_inactive", "Inactive sites (with assets)", len(sites_inactive), {"site_status": ["inactive"]}),
+            k("old", "Old records (not in latest files)", self.old_count(), {"currency": ["old"]}, "Imported records whose source line is no longer in the current PO, DO or master asset file. Kept, never deleted."),
             k("added_this", f"Added this month ({this_m})", sum(r["added_at"][:7] == this_m for r in rows), {"created_from": this_m + "-01"}),
             k("added_prev", f"Added previous month ({prev_m})", sum(r["added_at"][:7] == prev_m for r in rows),
               {"created_from": prev_m + "-01", "created_to": prev_m + "-31"}, "By first evidence date: entry date for manual records, document/snapshot date for imported ones"),
