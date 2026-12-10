@@ -51,14 +51,15 @@ V.ops = async (el) => {
   const search = h('input', { type: 'search', class: 'ops-search', placeholder: 'Search asset ID, PO, GRN, type, make, model, vendor, site, remarks…', value: OS.f.q || '',
     onkeydown: e => { if (e.key === 'Enter') { OS.f.q = e.target.value; if (!OS.f.q) delete OS.f.q; OS.page = 1; saveOF(); route(); } } });
   const top = h('div', { class: 'ops-top' },
-    h('button', { class: 'add-btn', onclick: () => addForm() }, '+ Add'),
+    h('h2', { class: 'pg-t' }, 'Asset Management'),
+    h('button', { class: 'add-btn', onclick: () => addForm() }, '+ Add asset'),
     search,
     h('label', { class: 'small' }, 'Sort ', h('select', { onchange: e => { OS.sort = e.target.value; localStorage.setItem('aicOSort', OS.sort); route(); } }, SORTS.map(([v, l]) => h('option', { value: v, selected: v === OS.sort }, l)))),
-    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: OS.compact, onchange: e => { OS.compact = e.target.checked; localStorage.setItem('aicOCompact', OS.compact ? '1' : '0'); route(); } }), ' Compact'),
+    h('label', { class: 'small tgl' }, h('input', { type: 'checkbox', checked: OS.compact, onchange: e => { OS.compact = e.target.checked; localStorage.setItem('aicOCompact', OS.compact ? '1' : '0'); route(); } }), ' Compact'),
     h('span', { class: 'sp' }),
-    h('button', { class: 'viz-btn', onclick: () => { location.hash = 'viz'; } }, 'Visualize ▸'));
+    h('button', { class: 'viz-btn sec', onclick: () => { location.hash = 'viz'; } }, 'Visualize ▸'));
   const fb = h('div', { class: 'filterbar' }, Object.entries(OPF).map(([k, l]) => msel(k, l, opts[k])),
-    h('button', { class: 'ms-btn' + (OS.adv ? ' on' : ''), onclick: () => { OS.adv = !OS.adv; route(); } }, 'Advanced filters ' + (OS.adv ? '▴' : '▾')));
+    h('button', { class: 'ms-btn' + (OS.adv ? ' on' : ''), onclick: () => { OS.adv = !OS.adv; route(); } }, 'More filters ' + (OS.adv ? '▴' : '▾')));
   const adv = h('div', { class: 'filterbar adv', hidden: !OS.adv },
     Object.entries(OPF_ADV).map(([k, l]) => msel(k, l, opts[k])),
     msel('dq', 'Data quality / match', Object.entries(DQF).map(([v, l]) => ({ value: v, label: l }))),
@@ -71,11 +72,16 @@ V.ops = async (el) => {
   const chips = h('div', { class: 'chips' }, Object.entries(OS.f).filter(([, v]) => v && v.length !== 0).map(([k, v]) =>
     h('span', { class: 'chip' }, `${lab[k] || k}: ${[].concat(v).map(x => optLabel(k, x)).join(', ').slice(0, 60)}`, h('b', { onclick: () => { delete OS.f[k]; saveOF(); route(); } }, '×'))),
     Object.keys(OS.f).length ? h('a', { class: 'small', onclick: () => { OS.f = {}; saveOF(); route(); } }, 'Clear all') : '');
-  const list = h('div', { class: 'ops-list' + (OS.compact ? ' compact' : '') });
-  if (!data.rows.length) list.append(h('div', { class: 'empty' }, data.all_total ? 'No assets match these filters.' : 'No assets yet. Use “+ Add” or import the PO, DO and asset master files (Visualize ▸ Import).'));
-  data.rows.forEach(r => list.append(assetRow(r)));
+  const tbody = h('tbody', {});
+  const list = h('div', { class: 'ops-list' + (OS.compact ? ' compact' : '') },
+    h('table', { class: 'a-tbl' },
+      h('colgroup', {}, ['c-x', 'c-id', 'c-eq', 'c-po', 'c-ven', 'c-proc', 'c-log', 'c-st', 'c-site', 'c-act'].map(c => h('col', { class: c }))),
+      h('thead', {}, h('tr', {}, ['', 'Asset', 'Equipment', 'PO / GRN', 'Vendor', 'Procurement', 'Logistics', 'Status', 'Site', ''].map(t => h('th', {}, t)))),
+      tbody));
+  if (!data.rows.length) tbody.append(h('tr', {}, h('td', { colspan: 10, class: 'empty' }, data.all_total ? 'No assets match these filters.' : 'No assets yet. Use “+ Add asset” or import the PO, DO and asset master files (Visualize ▸ Import).')));
+  data.rows.forEach(r => tbody.append(...assetRow(r)));
   const pager = h('div', { class: 'pager' },
-    h('span', { class: 'muted' }, `${fmtN(data.total)} of ${fmtN(data.all_total)} active records`),
+    h('span', { class: 'muted' }, `${fmtN(data.total)} of ${fmtN(data.all_total)} active records`), h('span', { class: 'sp' }),
     h('button', { class: 'sec', disabled: data.page <= 1, onclick: () => { OS.page--; route(); } }, '‹ Prev'),
     h('span', {}, `Page ${data.page} / ${data.pages}`),
     h('button', { class: 'sec', disabled: data.page >= data.pages, onclick: () => { OS.page++; route(); } }, 'Next ›'),
@@ -83,40 +89,106 @@ V.ops = async (el) => {
   el.append(top, fb, adv, chips, list, pager);
 };
 
+const ORIGIN = { manual: 'Manual entry', po: 'PO import', do: 'DO import', register: 'Asset master' };
+const LOGL = { none: 'Not dispatched', dispatched: 'Dispatched', in_transit: 'In transit', located: 'Located' };
+const SITEST = { none: 'No site', intended: 'Intended', awaiting_verification: 'Awaiting verification', confirmed: 'Confirmed' };
+const sub = (...k) => h('div', { class: 'sub' }, ...k);
+function ddl(cls, options, onpick, attrs = {}) {
+  // compact dropdown; options: [value, label, {disabled, selected}]
+  const sel = h('select', { class: 'dd ' + cls, ...attrs }, options.map(([v, l, o = {}]) => h('option', { value: v, disabled: o.disabled, selected: o.selected, hidden: o.hidden }, l)));
+  const initial = sel.value;
+  sel.addEventListener('change', async () => { const v = sel.value; sel.value = initial; await onpick(v, sel); });
+  return sel;
+}
+
 function assetRow(r) {
-  const info = h('div', { class: 'a-info' },
-    h('div', { class: 'a-type' }, r.type, r.qty && r.qty !== 1 ? h('span', { class: 'tag' }, `Qty ${fmtN(r.qty, 2)} (PO line)`) : ''),
-    h('div', { class: 'a-mm' }, h('b', {}, r.model), ' · ', r.make),
-    h('div', { class: 'a-meta' },
-      h('a', { onclick: () => assetProfile(r.asset_id) }, r.asset_id), ` · ${r.origin === 'manual' ? 'Added manually' : r.origin === 'po' ? 'From PO import' : r.origin === 'do' ? 'From DO import' : 'From asset master'}`,
-      h('br'), `PO ${r.po_display} · GRN ${r.grn_display}`, h('br'), `Vendor ${r.vendor}`,
-      h('br'), `Credit ${r.credit_raw || '—'}${r.credit_days != null ? ` (${r.credit_days} d)` : ''} · FOC ${r.foc_label}`),
-    r.remarks ? h('details', { class: 'a-rem' }, h('summary', {}, 'Remarks: ' + r.remarks.split('\n')[0].slice(0, 60) + (r.remarks.length > 60 || r.remarks.includes('\n') ? '…' : '')), h('pre', {}, r.remarks)) : '',
-    r.dq.length ? h('div', { class: 'a-dq', title: r.dq.join('\n') }, '⚠ ' + r.dq.slice(0, 2).join(' · ') + (r.dq.length > 2 ? ` +${r.dq.length - 2}` : '')) : '');
-  return h('div', { class: 'a-row' + (r.status !== 'active' ? ' archived' : '') }, info, procCell(r), logCell(r), statusCell(r), siteCell(r));
+  const tr = h('tr', { class: 'a-row' + (r.status !== 'active' ? ' archived' : '') });
+  const det = h('tr', { class: 'a-det', hidden: true }, h('td', { colspan: 10 }));
+  const tg = h('button', { class: 'xp', title: 'Show details', 'aria-expanded': 'false' }, '▸');
+  tg.onclick = () => {
+    const open = det.hidden;
+    det.hidden = !open; tg.textContent = open ? '▾' : '▸'; tg.setAttribute('aria-expanded', String(open)); tr.classList.toggle('open', open);
+    if (open && !det.firstChild.firstChild) det.firstChild.append(rowDetails(r));
+  };
+  const warn = r.dq.length ? h('span', { class: 'dq', title: r.dq.join('\n') }, '!') : '';
+  tr.append(
+    h('td', {}, tg),
+    h('td', {}, h('div', { class: 'id' }, h('a', { onclick: () => assetProfile(r.asset_id) }, r.asset_id), warn), sub(ORIGIN[r.origin] || r.origin)),
+    h('td', { class: 'eq' }, h('div', { class: 'trunc', title: `${r.model} · ${r.make}` }, h('b', {}, r.model), h('span', { class: 'muted' }, ' · ' + r.make)),
+      sub(h('span', { class: 'trunc' }, r.type), r.qty && r.qty !== 1 ? h('span', { class: 'qty' }, `×${fmtN(r.qty, 2)}`) : '')),
+    h('td', {}, h('div', { class: 'trunc' }, r.po_display), sub('GRN ' + r.grn_display)),
+    h('td', {}, h('div', { class: 'trunc', title: r.vendor }, r.vendor), sub(r.credit_raw ? `Credit ${r.credit_days != null ? r.credit_days + ' d' : r.credit_raw}` : 'Credit —')),
+    h('td', {}, procCell(r)),
+    h('td', {}, logCell(r)),
+    h('td', {}, statusCell(r)),
+    h('td', {}, siteCell(r)),
+    h('td', { class: 'act' }, h('button', { class: 'ico', title: 'Open asset profile', onclick: () => assetProfile(r.asset_id) }, '⋯')));
+  return [tr, det];
+}
+
+function rowDetails(r) {
+  const kv = (k, v) => h('div', { class: 'kv2' }, h('span', {}, k), h('span', {}, v == null || v === '' ? '—' : v));
+  const steps = h('ol', { class: 'tl' }, ['PO Initiated', 'PO Done', 'PI Received', 'DO Done'].map((st, i) =>
+    h('li', { class: i <= r.proc_stage ? 'done' : '' }, h('span', {}, i === 3 ? 'DO Received' : st), h('span', { class: 'muted' }, fmtT(r.proc_times[st])))));
+  return h('div', { class: 'det' },
+    h('div', { class: 'det-c' }, h('div', { class: 'det-t' }, 'Commercial'),
+      kv('Type', r.type), kv('Vendor', r.vendor), kv('Credit period', r.credit_raw ? `${r.credit_raw}${r.credit_days != null ? ` (${r.credit_days} days)` : ''}` : null), kv('FOC', r.foc_label),
+      kv('Remarks', r.remarks ? h('span', { class: 'pre' }, r.remarks) : null)),
+    h('div', { class: 'det-c' }, h('div', { class: 'det-t' }, 'Procurement'),
+      r.proc_historical ? h('div', { class: 'muted' }, 'Pre-existing asset — procurement not tracked') : steps,
+      h('a', { class: 'small', onclick: () => correctProc(r) }, 'Correct stage…')),
+    h('div', { class: 'det-c' }, h('div', { class: 'det-t' }, 'Logistics' + (r.log_cycle ? ` · movement ${r.log_cycle + 1}` : '')),
+      ...['dispatched', 'in_transit', 'located'].map(k => kv(LOGL[k], fmtT(r.log_times[k]))),
+      kv('Transporter', r.log_transporter), kv('Vehicle', r.log_vehicle), kv('ETA', r.log_eta ? r.log_eta + (r.eta_passed ? ' (passed)' : '') : null)),
+    h('div', { class: 'det-c' }, h('div', { class: 'det-t' }, 'Site & status'),
+      kv('Destination', r.intended_site), kv('Confirmed', r.confirmed_site), kv('Previous', r.previous_site),
+      kv('Allocated', fmtT(r.site_allocated_at)), kv('Arrived', fmtT(r.site_arrived_at)),
+      kv('Status since', r.op_status === 'not_assessed' ? null : `${fmtT(r.op_since)}${r.days_in_status != null ? ` (${fmtN(r.days_in_status, 0)} d)` : ''}`)),
+    r.dq.length ? h('div', { class: 'det-c wide warnbox' }, h('div', { class: 'det-t' }, 'Data-quality notes'), ...r.dq.map(x => h('div', {}, x))) : '');
 }
 
 function procCell(r) {
-  const box = h('div', { class: 'a-sec' }, h('div', { class: 'sec-t' }, 'Procurement'));
-  if (r.proc_historical) {
-    box.append(h('div', { class: 'muted small' }, 'Pre-existing asset — procurement not tracked'),
-      h('a', { class: 'small', onclick: () => correctProc(r) }, 'Start tracking / correct'));
-    return box;
+  if (r.proc_final) return h('span', { class: 'pill p-done', title: 'Final procurement state' }, '✓ DO Received');
+  if (r.proc_historical) return ddl('p-hist', [['', 'Not tracked', { selected: true, hidden: true }], ['correct', 'Start tracking / correct…']], () => correctProc(r), { title: 'Pre-existing asset — procurement not tracked' });
+  return ddl('p-s' + r.proc_stage, [['', r.proc_label, { selected: true, hidden: true }], ['next', `Mark “${r.proc_next}”`], ['correct', 'Correct stage…']], async (v, sel) => {
+    if (v === 'correct') return correctProc(r);
+    if (!confirm(`${r.asset_id}: record “${r.proc_next}” now?`)) return;
+    sel.disabled = true;
+    try { await opCall('/api/ops/procure', { asset_id: r.asset_id, expected_stage: r.proc_stage, expected_version: r.version }); flash(`${r.asset_id}: ${r.proc_next} recorded`); route(); } catch (x) { err(x); sel.disabled = false; }
+  }, { title: `Current: ${r.proc_label}. Next: ${r.proc_next}` });
+}
+
+function logCell(r) {
+  if (!r.log_enabled) return h('span', { class: 'pill p-wait', title: 'Available once procurement reaches DO Received' }, 'Awaiting procurement');
+  const opts = [['', LOGL[r.log_stage] || r.log_stage, { selected: true, hidden: true }]];
+  for (const k of ['dispatched', 'in_transit', 'located']) {
+    const reached = !!r.log_times[k] || r.log_stage === k;
+    const canNew = k === 'dispatched' && r.log_stage === 'located';
+    opts.push([k, canNew ? 'Dispatched (new movement)…' : LOGL[k] + '…', { disabled: reached && !canNew }]);
   }
-  if (r.proc_final) {
-    box.append(h('div', { class: 'proc-done' }, '✓ DO Received'));
-  } else {
-    box.append(h('button', { class: 'proc-btn s' + r.proc_stage, title: `Current: ${r.proc_label}. Click to record “${r.proc_next}”.`,
-      onclick: async (e) => {
-        if (!confirm(`${r.asset_id}: record “${r.proc_next}” now?`)) return;
-        e.target.disabled = true;
-        try { await opCall('/api/ops/procure', { asset_id: r.asset_id, expected_stage: r.proc_stage, expected_version: r.version }); route(); } catch (x) { err(x); e.target.disabled = false; }
-      } }, r.proc_label, h('span', { class: 'nx' }, `→ ${r.proc_next}`)));
-  }
-  box.append(h('div', { class: 'steps' }, ['PO Initiated', 'PO Done', 'PI Received', 'DO Done'].map((s, i) =>
-    h('div', { class: 'step' + (i <= r.proc_stage ? ' done' : '') }, h('span', {}, i === 3 ? 'DO Received' : s), h('span', { class: 'muted' }, fmtT(r.proc_times[s]))))));
-  if (!OS.compact) box.append(h('a', { class: 'small', onclick: () => correctProc(r) }, 'Correct…'));
-  return box;
+  const extra = (r.log_stage === 'dispatched' || r.log_stage === 'in_transit') && r.log_eta ? sub('ETA ' + r.log_eta, r.eta_passed ? h('span', { class: 'bad-t' }, ' · passed') : '') : '';
+  return h('div', {}, ddl('l-' + r.log_stage, opts, (v) => logForm(r, v)), extra);
+}
+
+function statusCell(r) {
+  const opts = (r.op_status === 'not_assessed' ? [['', 'Not assessed', { selected: true, hidden: true }]] : []).concat(
+    OPSTAT.map(([k, l]) => [k, l, { selected: r.op_status === k }]));
+  const sel = ddl('st-' + r.op_status, opts, async (v, s) => {
+    if (!v || v === r.op_status) return;
+    s.disabled = true;
+    try { await opCall('/api/ops/status', { asset_id: r.asset_id, status: v, note: '', expected_version: r.version }); flash(`${r.asset_id}: status set to ${OPSTAT.find(x => x[0] === v)[1]}`); route(); } catch (x) { err(x); s.disabled = false; }
+  }, { title: r.op_status === 'not_assessed' ? 'Not assessed yet' : `${r.op_label} since ${fmtT(r.op_since)}${r.op_source === 'import' ? ' (from import)' : ''}` });
+  return h('div', {}, sel, r.days_in_status != null && r.op_status !== 'not_assessed' ? sub(`${fmtN(r.days_in_status, 0)} d`) : '');
+}
+
+function siteCell(r) {
+  const name = r.confirmed_site || r.intended_site;
+  const acts = ddl('site-act', [['', '▾', { selected: true, hidden: true }], ['assign', r.intended_site ? 'Change destination…' : 'Assign site…'], ['confirm', 'Confirm site…'], ['transfer', 'Transfer…'], ['remove', 'Remove…']],
+    (v) => siteForm(r, v), { title: 'Site actions' });
+  return h('div', { class: 'site' },
+    h('div', { class: 'site-l' }, h('div', { class: 'trunc' + (name ? '' : ' muted'), title: name || '' }, name || 'Unallocated'),
+      sub(h('span', { class: 'dot s-' + r.site_state }), SITEST[r.site_state] || r.site_state, r.site_status && r.site_status !== 'n/a' && r.site_status !== 'active' ? ` · site ${r.site_status}` : '')),
+    acts);
 }
 
 function correctProc(r) {
@@ -126,23 +198,6 @@ function correctProc(r) {
     h('label', {}, 'Set stage to ', sel), reason,
     h('div', { class: 'tbl-tools' }, h('button', { onclick: async () => { try { await opCall('/api/ops/correct_procurement', { asset_id: r.asset_id, target_stage: +sel.value, reason: reason.value, expected_version: r.version }); closeDrawer(); route(); } catch (x) { err(x); } } }, 'Save correction'),
       h('button', { class: 'sec', onclick: closeDrawer }, 'Cancel')));
-}
-
-function logCell(r) {
-  const box = h('div', { class: 'a-sec' }, h('div', { class: 'sec-t' }, 'Logistics', r.log_cycle ? h('span', { class: 'muted small' }, ` · movement ${r.log_cycle + 1}`) : ''));
-  const order = ['none', 'dispatched', 'in_transit', 'located'];
-  const cur = order.indexOf(r.log_stage);
-  const btns = h('div', { class: 'seg' }, [['dispatched', 'Dispatched'], ['in_transit', 'In Transit'], ['located', 'Located']].map(([k, l], i) => {
-    const reached = !!r.log_times[k] || r.log_stage === k;
-    const canNew = k === 'dispatched' && r.log_stage === 'located';
-    const enabled = r.log_enabled && (!reached || canNew);
-    return h('button', { class: (reached ? 'on ' : '') + 'segb', disabled: !enabled, title: !r.log_enabled ? 'Available once procurement reaches DO Received' : (canNew ? 'Start a new movement' : ''),
-      onclick: () => logForm(r, k) }, l, h('span', { class: 'muted' }, fmtT(r.log_times[k])));
-  }));
-  box.append(btns);
-  if (!r.log_enabled) box.append(h('div', { class: 'muted small' }, 'Waiting for procurement to complete'));
-  if (r.log_stage === 'dispatched' || r.log_stage === 'in_transit') box.append(h('div', { class: 'small' }, [r.log_transporter && `Transporter ${r.log_transporter}`, r.log_vehicle && `Vehicle ${r.log_vehicle}`, r.log_eta && `ETA ${r.log_eta}`, r.log_destination && `→ ${r.log_destination}`].filter(Boolean).join(' · '), r.eta_passed ? h('span', { class: 'tag bad' }, 'ETA passed') : ''));
-  return box;
 }
 
 function siteInput(initial = '') {
@@ -187,34 +242,6 @@ function logForm(r, action) {
   };
   openDrawer(h('h2', {}, `${{ dispatched: 'Dispatched', in_transit: 'In Transit', located: 'Located' }[action]} — ${r.asset_id}`), h('div', { class: 'muted' }, `${r.type} · ${r.model} · ${r.make}`), ...body, note,
     h('div', { class: 'tbl-tools' }, go, h('button', { class: 'sec', onclick: closeDrawer }, 'Cancel')));
-}
-
-function statusCell(r) {
-  const box = h('div', { class: 'a-sec' }, h('div', { class: 'sec-t' }, 'Operational status'));
-  box.append(h('div', { class: 'seg st' }, OPSTAT.map(([k, l]) => h('button', { class: 'segb ' + (r.op_status === k ? 'on st-' + k : ''),
-    onclick: async (e) => {
-      if (r.op_status === k) return;
-      const note = prompt(`${r.asset_id}: set status to “${l}”. Note (optional):`, '');
-      if (note === null) return;
-      e.target.disabled = true;
-      try { await opCall('/api/ops/status', { asset_id: r.asset_id, status: k, note, expected_version: r.version }); route(); } catch (x) { err(x); e.target.disabled = false; }
-    } }, l))));
-  box.append(h('div', { class: 'small ' + (r.op_status === 'not_assessed' ? 'warn-t' : 'muted') },
-    r.op_status === 'not_assessed' ? 'Not assessed yet' : `${r.op_label} since ${fmtT(r.op_since)}${r.days_in_status != null ? ` (${fmtN(r.days_in_status, 0)} d)` : ''}${r.op_source === 'import' ? ' · from import' : ''}`));
-  return box;
-}
-
-function siteCell(r) {
-  const box = h('div', { class: 'a-sec' }, h('div', { class: 'sec-t' }, 'Site'));
-  const st = { none: 'No site', intended: 'Intended (not yet confirmed)', awaiting_verification: 'Awaiting verification', confirmed: 'Confirmed' }[r.site_state];
-  box.append(
-    h('div', {}, h('b', {}, r.confirmed_site || r.intended_site || 'Unallocated'), ' ', r.site_status !== 'n/a' ? tagFor(r.site_status) : ''),
-    h('div', { class: 'small muted' }, st),
-    !OS.compact ? h('div', { class: 'small' }, r.intended_site && r.intended_site !== r.confirmed_site ? `Destination: ${r.intended_site} · ` : '', r.previous_site ? `Previous: ${r.previous_site}` : '',
-      h('br'), `Allocated ${fmtT(r.site_allocated_at)} · Arrived ${fmtT(r.site_arrived_at)} · Confirmed ${fmtT(r.site_confirmed_at)}`) : '',
-    h('div', { class: 'small' }, [['assign', r.intended_site ? 'Change destination' : 'Assign'], ['confirm', 'Confirm'], ['transfer', 'Transfer'], ['remove', 'Remove']].map(([a, l]) =>
-      h('a', { class: 'lnk', onclick: () => siteForm(r, a) }, l))));
-  return box;
 }
 
 function siteForm(r, action) {
