@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# one build per tag at a time, so two runs never overwrite the same release's files
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     strategy:
