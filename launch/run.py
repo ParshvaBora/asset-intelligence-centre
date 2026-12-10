@@ -125,20 +125,24 @@ def main(argv=None):
     env["AIC_OS_ISOLATION"] = label
     print(f"OS-level isolation: {label}" + ("" if label != "none" else "  (NOT verified — in-process guard only; see docs/SECURITY.md)"))
     kw = {}
-    if FROZEN:  # packaged app: the server outlives the launcher, so opening the app again just re-opens the browser
+    if FROZEN:
+        # the server is an independent copy of the app: it must unpack its own files, not reuse the
+        # launcher's temporary folder (deleted when the launcher exits) - PyInstaller onefile rule
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"  # packaged app: the server outlives the launcher, so opening the app again just re-opens the browser
         kw = {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
     proc = subprocess.Popen(cmd, cwd=str(paths.DATA_HOME if FROZEN else ROOT), env=env, **kw)
     lock.write_text(json.dumps({"pid": proc.pid, "port": port, "started": time.time()}))
     url = f"http://127.0.0.1:{port}/"
-    for _ in range(100):
+    deadline = time.time() + (120 if FROZEN else 20)   # first start of the packaged app: unpacking + antivirus scan
+    while time.time() < deadline:
         if proc.poll() is not None:
             break
         if ours(port):
             break
-        time.sleep(0.15)
-    if proc.poll() is not None:
+        time.sleep(0.3)
+    if proc.poll() is not None or not ours(port):
         lock.unlink(missing_ok=True)
-        raise SystemExit("Server failed to start; see messages above.")
+        raise SystemExit("Server failed to start; see the server log in the logs folder.")
     if not a.no_browser:
         webbrowser.open(url)
     if FROZEN:

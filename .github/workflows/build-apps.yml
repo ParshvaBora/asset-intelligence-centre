@@ -19,7 +19,7 @@ jobs:
         include:
           - os: windows-latest
             exe: dist/AssetIntelligence.exe
-          - os: macos-14
+          - os: macos-latest
             exe: "dist/Asset Intelligence.app/Contents/MacOS/AssetIntelligence"
     runs-on: ${{ matrix.os }}
     steps:

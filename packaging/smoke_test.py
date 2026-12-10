@@ -27,20 +27,36 @@ def call(path, data=None, headers=None, raw=None):
         return json.loads(r.read())
 
 
+def dump_logs(home):
+    for f in sorted(Path(home).rglob("*.log")) + sorted(Path(home).rglob("*.html")):
+        print(f"----- {f.relative_to(home)} -----")
+        print(f.read_text(encoding="utf-8", errors="replace")[-4000:])
+
+
 def main(exe):
     home = tempfile.mkdtemp(prefix="aic_smoke_")
+    try:
+        run(exe, home)
+    except BaseException:
+        dump_logs(home)
+        raise
+
+
+def run(exe, home):
     env = {**os.environ, "AIC_DATA_HOME": home}
-    subprocess.run([exe, "--no-browser", "--port", str(PORT)], env=env, timeout=180)
-    for _ in range(120):
+    t0 = time.time()
+    launcher = subprocess.Popen([exe, "--no-browser", "--port", str(PORT)], env=env)
+    st = None
+    while time.time() - t0 < 300:
         try:
             st = call("/api/status")
             break
         except Exception:
             time.sleep(1)
-    else:
-        print(open(Path(home) / "logs" / "launcher.log").read() if (Path(home) / "logs" / "launcher.log").exists() else "no log")
-        sys.exit("FAIL: app did not start")
-    print("started; isolation:", st["privacy"]["os_isolation"], "selftest:", st["privacy"]["selftest"])
+    if st is None:
+        sys.exit(f"FAIL: app did not start (launcher exit code {launcher.poll()})")
+    print(f"started in {time.time() - t0:.0f}s; isolation:", st["privacy"]["os_isolation"], "selftest:", st["privacy"]["selftest"])
+    launcher.wait(timeout=60)   # the launcher returns once the server is up
     assert st["privacy"]["bind"] == "127.0.0.1"
     items = []
     for role, f in (("po", "SYNTHETIC_PO_Released.xlsx"), ("do", "SYNTHETIC_DO_Issued.xlsx"),
@@ -67,6 +83,7 @@ def main(exe):
         pass
     assert (Path(home) / "private_db" / "asset_intel.sqlite").exists()
     print("PASS")
+    dump_logs(home)
 
 
 if __name__ == "__main__":
